@@ -38,7 +38,7 @@ window.MEGAHUNT_CONFIG = {
         { key: "datasheet", label: { zh: "数据手册 (Datasheet)", en: "Datasheet" }, path: "Datasheet" },
         { key: "reference-manual", label: { zh: "参考手册 (RM)", en: "Reference Manual" }, path: "Reference Manual" },
         { key: "pin-tool", label: { zh: "引脚分配工具", en: "Pin Selection Tool" }, path: "Pin Selection Tool" },
-        { key: "pack", label: { zh: "DFP Pack / SDK", en: "DFP Pack & SDK" }, path: "Pack" },
+        { key: "pack", label: { zh: "DFP Pack / SDK", en: "DFP Pack & SDK" }, path: "" },
       ],
     },
     {
@@ -56,7 +56,7 @@ window.MEGAHUNT_CONFIG = {
         { key: "datasheet", label: { zh: "数据手册 (Datasheet)", en: "Datasheet" }, path: "Datasheet" },
         { key: "reference-manual", label: { zh: "参考手册 (RM)", en: "Reference Manual" }, path: "Reference Manual" },
         { key: "pin-tool", label: { zh: "引脚分配工具", en: "Pin Selection Tool" }, path: "Pin Selection Tool" },
-        { key: "pack", label: { zh: "全部资料 / SDK", en: "All Docs & SDK" }, path: "" },
+        { key: "pack", label: { zh: "DFP Pack / SDK", en: "DFP Pack & SDK" }, path: "" },
       ],
     },
     {
@@ -74,7 +74,7 @@ window.MEGAHUNT_CONFIG = {
         { key: "datasheet", label: { zh: "数据手册 (Datasheet)", en: "Datasheet" }, path: "Datasheet" },
         { key: "reference-manual", label: { zh: "参考手册 (RM)", en: "Reference Manual" }, path: "Reference Manual" },
         { key: "pin-tool", label: { zh: "引脚分配工具", en: "Pin Selection Tool" }, path: "Pin Selection Tool" },
-        { key: "pack", label: { zh: "全部资料 / SDK", en: "All Docs & SDK" }, path: "" },
+        { key: "pack", label: { zh: "DFP Pack / SDK", en: "DFP Pack & SDK" }, path: "" },
       ],
     },
   ],
