@@ -741,6 +741,102 @@
       color: var(--text);
     }
 
+    .qa-top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .qa-top-btn:hover {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .qa-modal-box {
+      max-width: 720px;
+      padding: 30px 34px 28px;
+    }
+
+    .qa-modal-box .modal-head {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+    }
+
+    .qa-modal-box .modal-head h2 {
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+
+    .qa-modal-box .sel-pills {
+      gap: 8px;
+    }
+
+    .qa-modal-box .pill-btn {
+      padding: 7px 16px;
+      font-size: 0.84rem;
+    }
+
+    .qa-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 22px 0 20px;
+    }
+
+    @media (max-width: 600px) {
+      .qa-modal-box {
+        padding: 22px 20px;
+      }
+      .qa-card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qa-option {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.18s ease;
+    }
+
+    .qa-option:hover {
+      background: #fff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 12px 28px -12px rgba(37, 99, 235, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .qa-option-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qa-option-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
     /* 折叠式外设筛选面板 */
     .filter-drawer {
       background: #f8fafc;
@@ -843,6 +939,10 @@
           <button class="seg-btn" data-lang="zh">中文</button>
           <button class="seg-btn" data-lang="en">EN</button>
         </div>
+        <button class="qa-top-btn" id="openSupportBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span id="openSupportLabel">技术问答</span>
+        </button>
       </div>
     </div>
   </header>
@@ -960,6 +1060,42 @@
     </div>
   </div>
 
+  <!-- 技术问答弹窗 (方案 B: GitHub Discussions & Issues) -->
+  <div id="supportModal" class="modal-backdrop hidden">
+    <div class="modal-box qa-modal-box">
+      <div class="modal-head">
+        <h2 id="supportModalTitle">技术问答与反馈</h2>
+        <button id="supportModalClose" class="modal-close">关闭</button>
+      </div>
+      <p id="supportModalDesc" style="font-size:0.94rem;color:var(--text-secondary);margin-bottom:20px;line-height:1.65;">
+        选择关联的芯片系列，前往 GitHub 社区提交问题，我们会第一时间收到通知并回复。
+      </p>
+      <div style="margin-bottom:10px;font-size:0.84rem;font-weight:600;color:var(--text-secondary);" id="supportChipLabel">关联芯片系列（自动填入标题前缀）</div>
+      <div class="sel-pills" id="supportChipPills">
+        <button class="pill-btn active" data-qa-chip="General">通用</button>
+        <button class="pill-btn" data-qa-chip="MH242x">MH242x</button>
+        <button class="pill-btn" data-qa-chip="MH22xx">MH22xx</button>
+        <button class="pill-btn" data-qa-chip="MH2030A">MH2030A</button>
+        <button class="pill-btn" data-qa-chip="MH2030B">MH2030B</button>
+        <button class="pill-btn" data-qa-chip="MH21xx">MH21xx</button>
+      </div>
+      <div class="qa-card-grid">
+        <a id="qaDiscussionsLink" class="qa-option" href="https://github.com/DASHUAI899/megahunt-docs/discussions" target="_blank" rel="noopener">
+          <div class="qa-option-title"><span id="qaDiscTitle">社区问答 (Discussions)</span><span>↗</span></div>
+          <div class="qa-option-desc" id="qaDiscDesc">芯片选型咨询、软硬件开发交流、使用技巧讨论。</div>
+        </a>
+        <a id="qaIssuesLink" class="qa-option" href="https://github.com/DASHUAI899/megahunt-docs/issues/new" target="_blank" rel="noopener">
+          <div class="qa-option-title"><span id="qaIssueTitle">问题反馈 (Issues)</span><span>↗</span></div>
+          <div class="qa-option-desc" id="qaIssueDesc">数据手册勘误、SDK Bug 上报、资料缺失反馈。</div>
+        </a>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid #f1f5f9;font-size:0.86rem;">
+        <a id="qaBrowseLink" href="https://github.com/DASHUAI899/megahunt-docs/discussions" target="_blank" rel="noopener" style="color:var(--accent-blue);text-decoration:none;font-weight:600;">浏览已有技术问答记录 ↗</a>
+        <span style="color:var(--muted);" id="qaLoginHint">需登录 GitHub 账号</span>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div id="footerLeft">MEGAHUNT GP MCU 资料中心</div>
     <div>
@@ -1011,6 +1147,17 @@
         fltAnalog: "模拟外设",
         fltExtra: "安全 / 图形",
         fltReset: "重置筛选",
+        qaBtn: "技术问答",
+        qaTitle: "技术问答与反馈",
+        qaDesc: "选择关联的芯片系列，前往 GitHub 社区提交问题，我们会第一时间收到通知并回复。",
+        qaChipLabel: "关联芯片系列（自动填入标题前缀）",
+        qaGeneral: "通用",
+        qaDiscTitle: "社区问答 (Discussions)",
+        qaDiscDesc: "芯片选型咨询、软硬件开发交流、使用技巧讨论。",
+        qaIssueTitle: "问题反馈 (Issues)",
+        qaIssueDesc: "数据手册勘误、SDK Bug 上报、资料缺失反馈。",
+        qaBrowse: "浏览已有技术问答记录 ↗",
+        qaLoginHint: "需登录 GitHub 账号",
       },
       en: {
         brand: "MEGAHUNT GP MCU Docs",
@@ -1050,6 +1197,17 @@
         fltAnalog: "Analog",
         fltExtra: "Security / UI",
         fltReset: "Reset",
+        qaBtn: "Q&A",
+        qaTitle: "Technical Q&A & Feedback",
+        qaDesc: "Select a related MCU series and post your question on GitHub. We will be notified and reply promptly.",
+        qaChipLabel: "Related MCU Series (auto-fills title prefix)",
+        qaGeneral: "General",
+        qaDiscTitle: "GitHub Discussions",
+        qaDiscDesc: "MCU selection advice, hardware/software development Q&A.",
+        qaIssueTitle: "GitHub Issues",
+        qaIssueDesc: "Datasheet errata, SDK bug reports, or missing docs.",
+        qaBrowse: "Browse existing Q&A discussions ↗",
+        qaLoginHint: "GitHub sign-in required",
       },
     };
 
@@ -1065,6 +1223,7 @@
       selFeatures: new Set(),
       selSort: "default",
       compareSet: new Set(),
+      qaChip: "General",
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1130,6 +1289,20 @@
       $("fltLabelAnalog").textContent = t.fltAnalog;
       $("fltLabelExtra").textContent = t.fltExtra;
       $("filterResetBtn").textContent = t.fltReset;
+      $("openSupportLabel").textContent = t.qaBtn;
+      $("supportModalTitle").textContent = t.qaTitle;
+      $("supportModalClose").textContent = t.close;
+      $("supportModalDesc").textContent = t.qaDesc;
+      $("supportChipLabel").textContent = t.qaChipLabel;
+      $("qaDiscTitle").textContent = t.qaDiscTitle;
+      $("qaDiscDesc").textContent = t.qaDiscDesc;
+      $("qaIssueTitle").textContent = t.qaIssueTitle;
+      $("qaIssueDesc").textContent = t.qaIssueDesc;
+      $("qaBrowseLink").textContent = t.qaBrowse;
+      $("qaLoginHint").textContent = t.qaLoginHint;
+      const genBtn = document.querySelector('#supportChipPills [data-qa-chip="General"]');
+      if (genBtn) genBtn.textContent = t.qaGeneral;
+      updateSupportLinks();
 
       document.querySelector(".container").classList.toggle("wide", state.view === "selection");
 
@@ -1477,6 +1650,40 @@
     $("compareModal").addEventListener("click", (e) => {
       if (e.target === $("compareModal")) $("compareModal").classList.add("hidden");
     });
+
+    function updateSupportLinks() {
+      const prefix = state.qaChip && state.qaChip !== "General" ? `[${state.qaChip}] ` : "";
+      const encodedTitle = encodeURIComponent(prefix);
+      const base = `https://github.com/${encodeURIComponent(config.githubUser)}/megahunt-docs`;
+      $("qaDiscussionsLink").href = `${base}/discussions/new?category=q-a${prefix ? `&title=${encodedTitle}` : ""}`;
+      $("qaIssuesLink").href = `${base}/issues/new${prefix ? `?title=${encodedTitle}` : ""}`;
+      $("qaBrowseLink").href = `${base}/discussions`;
+    }
+
+    $("openSupportBtn").addEventListener("click", () => {
+      updateSupportLinks();
+      $("supportModal").classList.remove("hidden");
+      trackEvent("support-open", { lang: state.lang });
+    });
+
+    $("supportModalClose").addEventListener("click", () => $("supportModal").classList.add("hidden"));
+    $("supportModal").addEventListener("click", (e) => {
+      if (e.target === $("supportModal")) $("supportModal").classList.add("hidden");
+    });
+
+    document.querySelectorAll("#supportChipPills [data-qa-chip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.qaChip = btn.dataset.qaChip;
+        document.querySelectorAll("#supportChipPills [data-qa-chip]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.qaChip === state.qaChip);
+        });
+        updateSupportLinks();
+      });
+    });
+
+    $("qaDiscussionsLink").addEventListener("click", () => trackEvent("support-click", { channel: "discussions", chip: state.qaChip, lang: state.lang }));
+    $("qaIssuesLink").addEventListener("click", () => trackEvent("support-click", { channel: "issues", chip: state.qaChip, lang: state.lang }));
+    $("qaBrowseLink").addEventListener("click", () => trackEvent("support-click", { channel: "browse", chip: state.qaChip, lang: state.lang }));
 
     document.querySelectorAll("#langSwitch .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
