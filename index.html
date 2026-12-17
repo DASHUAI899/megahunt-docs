@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEGAHUNT GP MCU 资料中心 | Documentation</title>
+  <meta name="description" content="MEGAHUNT GP MCU Documentation: MH242x, MH22xx, MH2030A, MH2030B Datasheets, Reference Manuals, Pin Selection Tools, HDK and SDK." />
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="620fb559-41c8-4c32-b009-3162b71dc7fb"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #94a3b8;
+      --accent: #0f172a;
+      --accent-blue: #2563eb;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(37, 99, 235, 0.09), transparent 72%),
+        radial-gradient(ellipse 60% 45% at 90% 85%, rgba(6, 182, 212, 0.06), transparent 65%),
+        #f8fafc;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #circuitBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .topbar,
+    .container,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 顶部导航栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.75);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+    }
+
+    /* 主体区域 */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 68px 24px 88px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 56px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      margin-bottom: 32px;
+    }
+
+    .search-wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 18px 13px 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09);
+    }
+
+    /* 芯片卡片网格 */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        padding: 44px 18px 64px;
+      }
+      .chip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chip-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .chip-card:hover {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(37, 99, 235, 0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px -14px rgba(37, 99, 235, 0.16);
+    }
+
+    .chip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .chip-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .chip-series {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .chip-summary {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+    }
+
+    .quick-link:hover {
+      background: #fff;
+      border-color: var(--border-strong);
+      color: var(--accent-blue);
+    }
+
+    .quick-link .arrow {
+      color: var(--muted);
+      font-size: 0.82rem;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .quick-link:hover .arrow {
+      color: var(--accent-blue);
+      transform: translate(2px, -2px);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .action-primary {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .action-primary:hover {
+      background: #1e293b;
+    }
+
+    .action-secondary {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .action-secondary:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.94rem;
+    }
+
+    /* 页脚 */
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.18s;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="circuitBg" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <div class="brand-mark">MH</div>
+        <span class="brand-name" id="brandText">MEGAHUNT GP MCU 资料中心</span>
+      </a>
+      <div class="topbar-controls">
+        <div class="segmented" id="mirrorSwitch">
+          <button class="seg-btn active" data-mirror="github">GitHub</button>
+          <button class="seg-btn" data-mirror="gitee">Gitee</button>
+        </div>
+        <div class="segmented" id="langSwitch">
+          <button class="seg-btn" data-lang="zh">中文</button>
+          <button class="seg-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 id="heroTitle">MEGAHUNT GP MCU 资料中心</h1>
+      <p id="heroDesc">数据手册、参考手册、引脚分配工具、HDK 与 SDK 开发资料一站式获取。</p>
+      <div class="search-wrap">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="搜索芯片型号，如 MH242x、MH22xx、MH2030A..." />
+      </div>
+    </section>
+
+    <section id="chipGrid" class="chip-grid"></section>
+  </main>
+
+  <footer>
+    <div id="footerLeft">MEGAHUNT GP MCU 资料中心</div>
+    <div>
+      <a id="footerGithub" href="https://github.com/DASHUAI899" target="_blank" rel="noopener">GitHub</a>
+      &nbsp;&nbsp;·&nbsp;&nbsp;
+      <a id="footerGitee" href="https://gitee.com/POPUPO" target="_blank" rel="noopener">Gitee</a>
+    </div>
+  </footer>
+
+  <script src="./chips.js"></script>
+  <script>
+    const I18N = {
+      zh: {
+        brand: "MEGAHUNT GP MCU 资料中心",
+        title: "MEGAHUNT GP MCU 资料中心",
+        desc: "数据手册、参考手册、引脚分配工具、HDK 与 SDK 开发资料一站式获取。",
+        searchPlaceholder: "搜索芯片型号，如 MH242x、MH22xx、MH2030A...",
+        openGithub: "GitHub 仓库 ↗",
+        openGitee: "Gitee 仓库 ↗",
+        empty: "未找到匹配的芯片型号，请尝试其他关键词。",
+        footer: "MEGAHUNT GP MCU 资料中心",
+      },
+      en: {
+        brand: "MEGAHUNT GP MCU Docs",
+        title: "MEGAHUNT GP MCU Documentation",
+        desc: "Datasheets, Reference Manuals, Pin Selection Tools, HDK designs, and SDK examples.",
+        searchPlaceholder: "Search MCU series, e.g. MH242x, MH22xx, MH2030A...",
+        openGithub: "GitHub Repository ↗",
+        openGitee: "Gitee Mirror ↗",
+        empty: "No matching MCU series found.",
+        footer: "MEGAHUNT GP MCU Documentation",
+      },
+    };
+
+    const config = window.MEGAHUNT_CONFIG || { githubUser: "DASHUAI899", giteeUser: "POPUPO", chips: [] };
+    const state = {
+      lang: (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en",
+      mirror: "github",
+      search: "",
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function trackEvent(eventName, data) {
+      try {
+        if (window.umami && typeof window.umami.track === "function") {
+          window.umami.track(eventName, data);
+        }
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildRepoUrl(chip, platform, subPath = "") {
+      const encodedSub = subPath
+        ? subPath.split("/").map((seg) => encodeURIComponent(seg)).join("/")
+        : "";
+      if (platform === "gitee") {
+        const base = `https://gitee.com/${encodeURIComponent(config.giteeUser)}/${encodeURIComponent(chip.giteeRepo)}`;
+        return encodedSub ? `${base}/tree/master/${encodedSub}` : base;
+      }
+      const base = `https://github.com/${encodeURIComponent(config.githubUser)}/${encodeURIComponent(chip.githubRepo)}`;
+      return encodedSub ? `${base}/tree/master/${encodedSub}` : base;
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      $("brandText").textContent = t.brand;
+      $("heroTitle").textContent = t.title;
+      $("heroDesc").textContent = t.desc;
+      $("searchInput").placeholder = t.searchPlaceholder;
+      $("footerLeft").textContent = t.footer;
+
+      document.querySelectorAll("#langSwitch .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === state.lang);
+      });
+      document.querySelectorAll("#mirrorSwitch .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mirror === state.mirror);
+      });
+
+      const kw = state.search.trim().toLowerCase();
+      const filtered = config.chips.filter((chip) => {
+        if (!kw) return true;
+        const hay = `${chip.id} ${chip.series} ${chip.summary.zh} ${chip.summary.en} ${(chip.tags || []).join(" ")}`.toLowerCase();
+        return hay.includes(kw);
+      });
+
+      const grid = $("chipGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((chip) => {
+          const primaryPlatform = state.mirror;
+          const secondaryPlatform = primaryPlatform === "github" ? "gitee" : "github";
+          const primaryLabel = primaryPlatform === "github" ? t.openGithub : t.openGitee;
+          const secondaryLabel = secondaryPlatform === "github" ? t.openGithub : t.openGitee;
+
+          const quickHtml = (chip.quickLinks || [])
+            .map((ql) => {
+              const url = buildRepoUrl(chip, primaryPlatform, ql.path);
+              return `
+                <a class="quick-link" href="${escapeHtml(url)}" target="_blank" rel="noopener"
+                   data-track-chip="${escapeHtml(chip.id)}"
+                   data-track-resource="${escapeHtml(ql.key)}"
+                   data-track-platform="${escapeHtml(primaryPlatform)}">
+                  <span>${escapeHtml(ql.label[state.lang] || ql.label.en)}</span>
+                  <span class="arrow">↗</span>
+                </a>
+              `;
+            })
+            .join("");
+
+          return `
+            <article class="chip-card">
+              <div class="chip-head">
+                <div class="chip-title">${escapeHtml(chip.id)}</div>
+                <div class="chip-series">${escapeHtml(chip.series)}</div>
+              </div>
+              <p class="chip-summary">${escapeHtml(chip.summary?.[state.lang] || "")}</p>
+              <div class="quick-grid">${quickHtml}</div>
+              <div class="card-actions">
+                <a class="action-btn action-primary"
+                   href="${escapeHtml(buildRepoUrl(chip, primaryPlatform))}"
+                   target="_blank" rel="noopener"
+                   data-track-chip="${escapeHtml(chip.id)}"
+                   data-track-resource="repo-main"
+                   data-track-platform="${escapeHtml(primaryPlatform)}">${escapeHtml(primaryLabel)}</a>
+                <a class="action-btn action-secondary"
+                   href="${escapeHtml(buildRepoUrl(chip, secondaryPlatform))}"
+                   target="_blank" rel="noopener"
+                   data-track-chip="${escapeHtml(chip.id)}"
+                   data-track-resource="repo-alt"
+                   data-track-platform="${escapeHtml(secondaryPlatform)}">${escapeHtml(secondaryLabel)}</a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-track-chip]").forEach((link) => {
+        link.addEventListener("click", () => {
+          trackEvent("chip-doc-click", {
+            chip: link.dataset.trackChip,
+            resource: link.dataset.trackResource,
+            platform: link.dataset.trackPlatform,
+            lang: state.lang,
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll("#langSwitch .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        trackEvent("lang-switch", { lang: state.lang });
+        render();
+      });
+    });
+
+    document.querySelectorAll("#mirrorSwitch .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mirror = btn.dataset.mirror;
+        trackEvent("mirror-switch", { platform: state.mirror });
+        render();
+      });
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    $("footerGithub").addEventListener("click", () => trackEvent("footer-click", { platform: "github" }));
+    $("footerGitee").addEventListener("click", () => trackEvent("footer-click", { platform: "gitee" }));
+
+    render();
+
+    // 极简高精密芯片 PCB 电路脉冲背景动效
+    (function initCircuitBackground() {
+      const canvas = document.getElementById("circuitBg");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let w = 0, h = 0, dpr = 1;
+      let traces = [];
+      let chips = [];
+      let pulses = [];
+      const mouse = { x: -9999, y: -9999 };
+      const GRID = 44;
+
+      function snap(v) {
+        return Math.round(v / GRID) * GRID;
+      }
+
+      function buildCircuit() {
+        traces = [];
+        chips = [];
+        pulses = [];
+
+        // 生成 4~6 个装饰性微芯片核心节点（避开正中央标题，分布在四周视觉黄金位）
+        const anchorRatios = [
+          [0.12, 0.22],
+          [0.88, 0.20],
+          [0.08, 0.68],
+          [0.91, 0.64],
+          [0.24, 0.88],
+          [0.78, 0.88],
+        ];
+
+        anchorRatios.forEach(([rx, ry], idx) => {
+          const cx = snap(w * rx);
+          const cy = snap(h * ry);
+          const size = idx < 2 ? 52 : 40;
+          chips.push({ x: cx, y: cy, size, glow: 0 });
+
+          // 从每个芯片向外延伸 3~4 条 45° 倒角 PCB 走线
+          const dirs = [
+            [1, 0], [-1, 0], [0, 1], [0, -1],
+          ];
+          dirs.forEach(([dx, dy]) => {
+            const pts = [];
+            let px = cx + dx * (size / 2 + 6);
+            let py = cy + dy * (size / 2 + 6);
+            pts.push({ x: px, y: py });
+
+            const seg1 = (2 + Math.floor(Math.random() * 4)) * GRID;
+            px += dx * seg1;
+            py += dy * seg1;
+            pts.push({ x: px, y: py });
+
+            // 45° 斜角拐弯
+            const turn = Math.random() > 0.5 ? 1 : -1;
+            const diag = (1 + Math.floor(Math.random() * 2)) * GRID;
+            if (dx !== 0) {
+              px += dx * diag;
+              py += turn * diag;
+            } else {
+              px += turn * diag;
+              py += dy * diag;
+            }
+            pts.push({ x: px, y: py });
+
+            // 延伸段
+            const seg2 = (2 + Math.floor(Math.random() * 5)) * GRID;
+            if (dx !== 0) {
+              px += dx * seg2;
+            } else {
+              py += dy * seg2;
+            }
+            pts.push({ x: px, y: py });
+
+            // 计算总长度便于匀速脉冲
+            let totalLen = 0;
+            const segLens = [];
+            for (let i = 1; i < pts.length; i++) {
+              const len = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+              segLens.push(len);
+              totalLen += len;
+            }
+            traces.push({ pts, segLens, totalLen, chipIdx: idx });
+          });
+        });
+
+        // 初始化流动光脉冲（更柔和克制）
+        const pulseCount = Math.min(14, traces.length);
+        for (let i = 0; i < pulseCount; i++) {
+          spawnPulse(Math.floor(Math.random() * traces.length), Math.random());
+        }
+      }
+
+      function spawnPulse(traceIdx, initialT = 0) {
+        const isCyan = Math.random() > 0.45;
+        pulses.push({
+          traceIdx,
+          t: initialT,
+          dir: Math.random() > 0.35 ? 1 : -1,
+          speed: 0.0013 + Math.random() * 0.0015,
+          color: isCyan ? "6, 182, 212" : "59, 130, 246",
+          trail: 0.16 + Math.random() * 0.08,
+        });
+      }
+
+      function pointAt(trace, t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        let target = clamped * trace.totalLen;
+        for (let i = 0; i < trace.segLens.length; i++) {
+          const len = trace.segLens[i];
+          if (target <= len || i === trace.segLens.length - 1) {
+            const ratio = len ? target / len : 0;
+            const p0 = trace.pts[i];
+            const p1 = trace.pts[i + 1];
+            return {
+              x: p0.x + (p1.x - p0.x) * ratio,
+              y: p0.y + (p1.y - p0.y) * ratio,
+            };
+          }
+          target -= len;
+        }
+        return trace.pts[0];
+      }
+
+      function drawChipIcon(chip) {
+        const half = chip.size / 2;
+        const distMouse = Math.hypot(mouse.x - chip.x, mouse.y - chip.y);
+        const mouseBoost = distMouse < 220 ? (1 - distMouse / 220) * 0.5 : 0;
+        const glow = Math.min(1, chip.glow + mouseBoost);
+        chip.glow *= 0.94;
+
+        ctx.save();
+        ctx.translate(chip.x, chip.y);
+
+        // 芯片引脚
+        const pinCount = 4;
+        const step = (chip.size - 14) / (pinCount - 1);
+        ctx.strokeStyle = `rgba(148, 163, 184, ${0.14 + glow * 0.18})`;
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < pinCount; i++) {
+          const offset = -half + 7 + i * step;
+          // 上下引脚
+          ctx.beginPath();
+          ctx.moveTo(offset, -half); ctx.lineTo(offset, -half - 6);
+          ctx.moveTo(offset, half); ctx.lineTo(offset, half + 6);
+          // 左右引脚
+          ctx.moveTo(-half, offset); ctx.lineTo(-half - 6, offset);
+          ctx.moveTo(half, offset); ctx.lineTo(half + 6, offset);
+          ctx.stroke();
+        }
+
+        // 外框
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.55 + glow * 0.2})`;
+        ctx.strokeStyle = glow > 0.15
+          ? `rgba(59, 130, 246, ${0.14 + glow * 0.22})`
+          : "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.roundRect(-half, -half, chip.size, chip.size, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 内部晶圆内核框
+        const inner = half * 0.52;
+        ctx.strokeStyle = `rgba(59, 130, 246, ${0.09 + glow * 0.22})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(-inner, -inner, inner * 2, inner * 2, 4);
+        ctx.stroke();
+
+        // 中心光点
+        if (glow > 0.05) {
+          const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, half * 1.35);
+          grad.addColorStop(0, `rgba(59, 130, 246, ${0.12 * glow})`);
+          grad.addColorStop(1, "rgba(59, 130, 246, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, half * 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawFrame() {
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 极淡工程点阵网格
+        ctx.fillStyle = "rgba(148, 163, 184, 0.11)";
+        for (let x = GRID; x < w; x += GRID) {
+          for (let y = GRID; y < h; y += GRID) {
+            ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+          }
+        }
+
+        // 2. 静态 PCB 走线与过孔
+        traces.forEach((tr) => {
+          ctx.beginPath();
+          ctx.moveTo(tr.pts[0].x, tr.pts[0].y);
+          for (let i = 1; i < tr.pts.length; i++) {
+            ctx.lineTo(tr.pts[i].x, tr.pts[i].y);
+          }
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // 末端过孔圆环
+          const end = tr.pts[tr.pts.length - 1];
+          ctx.beginPath();
+          ctx.arc(end.x, end.y, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // 3. 动态数据光脉冲
+        if (!reduceMotion) {
+          pulses.forEach((p) => {
+            const tr = traces[p.traceIdx];
+            if (!tr) return;
+
+            p.t += p.speed * p.dir;
+            if (p.t > 1.15 || p.t < -0.15) {
+              if (chips[tr.chipIdx]) chips[tr.chipIdx].glow = 0.55;
+              p.traceIdx = Math.floor(Math.random() * traces.length);
+              p.dir = Math.random() > 0.35 ? 1 : -1;
+              p.t = p.dir > 0 ? 0 : 1;
+              return;
+            }
+
+            const steps = 10;
+            const headT = p.t;
+            const tailT = p.t - p.trail * p.dir;
+            const head = pointAt(tr, headT);
+            const tail = pointAt(tr, tailT);
+
+            const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+            grad.addColorStop(0, `rgba(${p.color}, 0)`);
+            grad.addColorStop(0.7, `rgba(${p.color}, 0.22)`);
+            grad.addColorStop(1, `rgba(${p.color}, 0.48)`);
+
+            ctx.beginPath();
+            for (let s = 0; s <= steps; s++) {
+              const st = tailT + ((headT - tailT) * s) / steps;
+              const pt = pointAt(tr, st);
+              if (s === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            // 脉冲光头
+            if (headT >= 0 && headT <= 1) {
+              const glowGrad = ctx.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, 8);
+              glowGrad.addColorStop(0, `rgba(${p.color}, 0.42)`);
+              glowGrad.addColorStop(1, `rgba(${p.color}, 0)`);
+              ctx.fillStyle = glowGrad;
+              ctx.beginPath();
+              ctx.arc(head.x, head.y, 8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+
+        // 4. 芯片节点
+        chips.forEach(drawChipIcon);
+
+        if (!reduceMotion) {
+          requestAnimationFrame(drawFrame);
+        }
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildCircuit();
+        if (reduceMotion) drawFrame();
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener("mouseleave", () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+
+      resize();
+      if (!reduceMotion) requestAnimationFrame(drawFrame);
+    })();
+  </script>
+</body>
+</html>
