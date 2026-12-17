@@ -8,6 +8,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH242x",
       series: "MH242x Series",
+      specs: ["Cortex-M4", "240 MHz", "1MB Flash"],
       githubRepo: "megahunt-mh242x-mcu-documentation",
       giteeRepo: "megahunt-mh242x-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
@@ -26,6 +27,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH22xx",
       series: "MH22xx Series",
+      specs: ["Cortex-M3", "216 MHz", "Up to 1MB Flash"],
       githubRepo: "megahunt-mh22xx-mcu-documentation",
       giteeRepo: "megahunt-mh22xx-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
@@ -44,6 +46,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030A",
       series: "MH2030A Series",
+      specs: ["Cortex-M0", "72 MHz", "64K–384K Flash"],
       githubRepo: "megahunt-mh2030-a-mcu-documentation",
       giteeRepo: "megahunt-mh2030-a-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
@@ -62,6 +65,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030B",
       series: "MH2030B Series",
+      specs: ["Cortex-M0", "72 MHz", "64K Flash · QFN20/32"],
       githubRepo: "megahunt-mh2030-b-mcu-documentation",
       giteeRepo: "megahunt-mh2030-b-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
