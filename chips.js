@@ -58,8 +58,8 @@ window.MEGAHUNT_CONFIG = {
       giteeRepo: "megahunt-mh2030-a-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×17MHz 运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。",
-        en: "Large-memory M0 up to 384K Flash & 32K parity SRAM with HW DIV/SQRT, 3× 17MHz OPA, 2× COMP, 2Msps ADC & 6× USART, suited for appliances, industrial sensing & multi-UART hubs.",
+        zh: "大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。",
+        en: "Large-memory M0 up to 384K Flash & 32K parity SRAM with HW DIV/SQRT, 3× OPA, 2× COMP, 2Msps ADC & 6× USART, suited for appliances, industrial sensing & multi-UART hubs.",
       },
       tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
       quickLinks: [
