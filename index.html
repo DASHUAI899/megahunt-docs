@@ -120,7 +120,7 @@
 
     .topbar-search {
       position: relative;
-      width: 220px;
+      width: 260px;
     }
 
     @media (max-width: 720px) {
@@ -285,9 +285,14 @@
     }
 
     .chip-summary {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
       line-height: 1.65;
+      min-height: 4.95em;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .quick-grid {
@@ -783,6 +788,23 @@
       color: var(--text);
     }
 
+    .cmp-part-th {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent-blue) !important;
+      text-align: center !important;
+    }
+
+    .cmp-diff-row td {
+      background: rgba(37, 99, 235, 0.065) !important;
+      font-weight: 600;
+    }
+
+    .cmp-diff-row td:first-child {
+      color: var(--accent-blue) !important;
+    }
+
     .qa-top-btn {
       display: inline-flex;
       align-items: center;
@@ -1168,7 +1190,7 @@
         allSeries: "全部系列",
         selSummary: (n) => `匹配 ${n} 款料号`,
         noPart: "未找到符合筛选条件的料号，请尝试调整关键词或外设条件。",
-        comingSoon: "资料整理中",
+        comingSoon: "申请资料 ↗",
         dsShort: "手册 ↗",
         repoShort: "仓库 ↗",
         compareBtn: (n) => `并排对比 (${n})`,
@@ -1220,7 +1242,7 @@
         allSeries: "All Series",
         selSummary: (n) => `${n} parts matched`,
         noPart: "No parts match your filter criteria.",
-        comingSoon: "Coming Soon",
+        comingSoon: "Request Docs ↗",
         dsShort: "DS ↗",
         repoShort: "Repo ↗",
         compareBtn: (n) => `Compare (${n})`,
@@ -1354,6 +1376,7 @@
       updateSupportLinks();
 
       document.querySelector(".container").classList.toggle("wide", state.view === "selection");
+      document.querySelector(".hero").classList.toggle("hidden", state.view === "selection");
 
       document.querySelectorAll("#langSwitch .seg-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.lang === state.lang);
@@ -1548,7 +1571,7 @@
           const chipObj = chipMap.get(p.series.toUpperCase());
           const checked = state.compareSet.has(p.partNo);
 
-          let docsHtml = `<span style="font-size:0.74rem;color:var(--muted);">${escapeHtml(t.comingSoon)}</span>`;
+          let docsHtml = `<button class="tbl-link" data-request-series="${escapeHtml(p.series)}" style="cursor:pointer;">${escapeHtml(t.comingSoon)}</button>`;
           if (chipObj) {
             const dsUrl = buildRepoUrl(chipObj, state.mirror, "Datasheet");
             const repoUrl = buildRepoUrl(chipObj, state.mirror);
@@ -1603,6 +1626,18 @@
             state.compareSet.delete(part);
           }
           renderSelectionTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-request-series]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.qaChip = btn.dataset.requestSeries || "General";
+          document.querySelectorAll("#supportChipPills [data-qa-chip]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.qaChip === state.qaChip);
+          });
+          updateSupportLinks();
+          $("supportModal").classList.remove("hidden");
+          trackEvent("support-open", { source: "request-docs", chip: state.qaChip, lang: state.lang });
         });
       });
 
@@ -1664,17 +1699,21 @@
         <table class="sel-table" style="min-width:540px;">
           <thead>
             <tr>
-              <th>参数项</th>
-              ${selected.map((p) => `<th class="part-code" style="color:var(--accent-blue);">${escapeHtml(p.partNo)}</th>`).join("")}
+              <th class="col-left" style="width:170px;">${state.lang === "zh" ? "参数项（蓝色为差异项）" : "Parameter (diffs highlighted)"}</th>
+              ${selected.map((p) => `<th class="cmp-part-th">${escapeHtml(p.partNo)}</th>`).join("")}
             </tr>
           </thead>
           <tbody>
-            ${rows.map(([label, fn]) => `
-              <tr>
-                <td style="font-weight:600;color:var(--text-secondary);white-space:nowrap;">${escapeHtml(label)}</td>
-                ${selected.map((p) => `<td>${escapeHtml(fn(p))}</td>`).join("")}
-              </tr>
-            `).join("")}
+            ${rows.map(([label, fn]) => {
+              const vals = selected.map((p) => fn(p));
+              const isDiff = new Set(vals).size > 1;
+              return `
+                <tr class="${isDiff ? "cmp-diff-row" : ""}">
+                  <td class="col-left" style="font-weight:600;color:var(--text-secondary);white-space:nowrap;">${escapeHtml(label)}</td>
+                  ${vals.map((v) => `<td>${escapeHtml(v)}</td>`).join("")}
+                </tr>
+              `;
+            }).join("")}
           </tbody>
         </table>
       `;
@@ -1776,6 +1815,22 @@
 
     $("searchInput").addEventListener("input", (e) => {
       state.search = e.target.value;
+      const kw = state.search.trim().toLowerCase();
+      if (kw && state.view === "docs") {
+        // 全局搜索：若输入的是具体料号/封装/外设且卡片未命中，自动无缝切到选型表
+        const cardHit = config.chips.some((chip) => {
+          const hay = `${chip.id} ${chip.series} ${chip.summary.zh} ${chip.summary.en} ${(chip.tags || []).join(" ")}`.toLowerCase();
+          return hay.includes(kw);
+        });
+        const partHit = (selectionData.parts || []).some((p) => {
+          const hay = `${p.partNo} ${p.family} ${p.series} ${p.core} ${p.package} ${p.flash} ${p.sram} ${(p.peripherals || []).join(" ")}`.toLowerCase();
+          return hay.includes(kw);
+        });
+        if (!cardHit && partHit) {
+          state.view = "selection";
+          state.selSeries = "ALL";
+        }
+      }
       render();
     });
 
