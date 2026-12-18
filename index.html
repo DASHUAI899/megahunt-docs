@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MEGAHUNT GP MCU 资料中心 | Documentation</title>
-  <meta name="description" content="MEGAHUNT GP MCU Documentation: MH242x, MH22xx, MH2030A, MH2030B Datasheets, Reference Manuals, Pin Selection Tools, HDK and SDK." />
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="620fb559-41c8-4c32-b009-3162b71dc7fb"></script>
+  <meta name="description" content="MEGAHUNT GP MCU Documentation: MH242x, MH22xx, MH2030A, MH2030B Datasheets, Reference Manuals, Pin Selection Tools, HDK, SDK and 49-part interactive selection guide." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MEGAHUNT GP MCU 资料中心 | Documentation" />
+  <meta property="og:description" content="MEGAHUNT GP MCU 全套开发资料与 49 款料号参数选型中心：数据手册、参考手册、引脚工具、HDK 与 SDK 一站式获取。" />
+  <meta property="og:url" content="https://dashuai899.github.io/megahunt-docs/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='800' fill='%23ffffff' letter-spacing='1'%3EMH%3C/text%3E%3C/svg%3E" />
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="620fb559-41c8-4c32-b009-3162b71dc7fb" data-domains="dashuai899.github.io"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -613,6 +619,42 @@
       color: var(--text);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .part-code:hover {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--accent-blue);
+    }
+
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translate(-50%, 14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     .part-fam {
@@ -1105,6 +1147,8 @@
     </div>
   </footer>
 
+  <div id="copyToast" class="copy-toast"></div>
+
   <script src="./chips.js"></script>
   <script src="./selection.js"></script>
   <script>
@@ -1158,6 +1202,8 @@
         qaIssueDesc: "数据手册勘误、SDK Bug 上报、资料缺失反馈。",
         qaBrowse: "浏览已有技术问答记录 ↗",
         qaLoginHint: "需登录 GitHub 账号",
+        copiedPart: (p) => `已复制料号 ${p}`,
+        copyTitle: "点击复制料号",
       },
       en: {
         brand: "MEGAHUNT GP MCU Docs",
@@ -1208,6 +1254,8 @@
         qaIssueDesc: "Datasheet errata, SDK bug reports, or missing docs.",
         qaBrowse: "Browse existing Q&A discussions ↗",
         qaLoginHint: "GitHub sign-in required",
+        copiedPart: (p) => `Copied ${p}`,
+        copyTitle: "Click to copy part number",
       },
     };
 
@@ -1522,7 +1570,7 @@
             <tr>
               <td><input type="checkbox" class="cmp-check" data-part="${escapeHtml(p.partNo)}" ${checked ? "checked" : ""} style="cursor:pointer;accent-color:#0f172a;" /></td>
               <td class="col-left">
-                <div class="part-code">${escapeHtml(p.partNo)}</div>
+                <div class="part-code" data-copy-part="${escapeHtml(p.partNo)}" title="${escapeHtml(t.copyTitle)}">${escapeHtml(p.partNo)}</div>
               </td>
               <td><span class="core-badge ${coreCls}">${escapeHtml(coreShort)}</span></td>
               <td><strong>${p.freqMHz ? `${p.freqMHz}M` : "—"}</strong></td>
@@ -1566,6 +1614,30 @@
             resource: link.dataset.selTrackRes,
             platform: state.mirror,
           });
+        });
+      });
+
+      tbody.querySelectorAll("[data-copy-part]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const part = el.dataset.copyPart;
+          const onDone = () => {
+            const toast = $("copyToast");
+            toast.textContent = I18N[state.lang].copiedPart(part);
+            toast.classList.add("show");
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+            trackEvent("part-copy", { partNo: part });
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(part).then(onDone).catch(() => {});
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = part;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); onDone(); } catch (_) {}
+            document.body.removeChild(ta);
+          }
         });
       });
     }
