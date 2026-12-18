@@ -1245,15 +1245,16 @@
     }
 
     function buildRepoUrl(chip, platform, subPath = "") {
+      const branch = encodeURIComponent(chip.branch || "master");
       const encodedSub = subPath
         ? subPath.split("/").map((seg) => encodeURIComponent(seg)).join("/")
         : "";
       if (platform === "gitee") {
         const base = `https://gitee.com/${encodeURIComponent(config.giteeUser)}/${encodeURIComponent(chip.giteeRepo)}`;
-        return encodedSub ? `${base}/tree/master/${encodedSub}` : base;
+        return encodedSub ? `${base}/tree/${branch}/${encodedSub}` : base;
       }
       const base = `https://github.com/${encodeURIComponent(config.githubUser)}/${encodeURIComponent(chip.githubRepo)}`;
-      return encodedSub ? `${base}/tree/master/${encodedSub}` : base;
+      return encodedSub ? `${base}/tree/${branch}/${encodedSub}` : base;
     }
 
     function render() {
