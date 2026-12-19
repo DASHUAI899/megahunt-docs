@@ -195,6 +195,75 @@
       display: none;
     }
 
+    .sel-search {
+      position: relative;
+      width: 240px;
+    }
+
+    @media (max-width: 640px) {
+      .sel-search {
+        width: 100%;
+      }
+    }
+
+    .sel-search .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .sel-search .search-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 28px 0 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+
+    .sel-search .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .sel-search .search-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .sel-search .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.8rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sel-search .search-clear:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .sel-search .search-clear.hidden {
+      display: none;
+    }
+
     .segmented {
       display: inline-flex;
       background: var(--bg-subtle);
@@ -1097,7 +1166,7 @@
     <section id="chipGrid" class="chip-grid">
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH242x</div><div class="chip-series">MH242x Series</div></div><p class="chip-summary">旗舰高性能系列。强模拟（3×5.33Msps ADC、2×DAC、4×PGA 运放、4×比较器），集成双 CAN-FD、以太网、USB OTG HS/FS、OSPI/LCD 与硬件加密，覆盖工控、电机电源、HMI 及智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/SDK_RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH22xx</div><div class="chip-series">MH22xx Series</div></div><p class="chip-summary">高算力通用系列。内置 FPU 与自研 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适配工控、物联网、安全终端与便携仪表。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH21xx</div><div class="chip-series">MH21xx Series</div></div><p class="chip-summary">主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，覆盖 48–144 脚多封装，适配工控与智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH21xx</div><div class="chip-series">MH21xx Series</div></div><p class="chip-summary">主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，适配工控与智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030A</div><div class="chip-series">MH2030A Series</div></div><p class="chip-summary">大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030B</div><div class="chip-series">MH2030B Series</div></div><p class="chip-summary">超紧凑高效 M0。搭载自研 TZWS Flash-Lite®（72MHz 零等待），主打 QFN20(3×3)/QFN32(4×4)、1.3µA 待机/5 路唤醒及 5V 耐压 I/O，适配传感模块、便携低功耗与紧凑控制板。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
     </section>
@@ -1107,6 +1176,14 @@
       <div class="sel-toolbar">
         <div class="sel-pills" id="selSeriesPills"></div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="sel-search">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="selSearchInput" class="search-input" type="text" placeholder="搜索料号 / 封装 / 外设..." />
+            <button id="selSearchClearBtn" class="search-clear hidden" type="button" aria-label="Clear">×</button>
+          </div>
           <button id="filterDrawerBtn" class="filter-toggle-btn">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
             <span id="filterDrawerBtnLabel">参数筛选</span>
@@ -1363,7 +1440,10 @@
         brand: "MEGAHUNT",
         title: "MEGAHUNT GP MCU 开发者中心",
         desc: "数据手册、参考手册、引脚分配工具、HDK 与 SDK 开发资料一站式获取。",
-        searchPlaceholder: "搜索芯片料号、封装或外设，如 MH2429、CAN-FD、QFN20...",
+        searchPlaceholder: "搜索芯片料号、封装或外设，按回车跳转选型表...",
+        selSearchPlaceholder: "搜索料号 / 封装 / 外设...",
+        emptyWithParts: (n) => `未找到匹配的系列卡片，但在芯片选型表中找到 ${n} 款匹配料号（按回车可直达）`,
+        jumpToSelBtn: "前往芯片选型表查看 →",
         openGithub: "GitHub 仓库 ↗",
         openGitee: "Gitee 仓库 ↗",
         empty: "未找到匹配的芯片型号，请尝试其他关键词。",
@@ -1425,7 +1505,10 @@
         brand: "MEGAHUNT",
         title: "MEGAHUNT GP MCU Developer Center",
         desc: "Datasheets, Reference Manuals, Pin Selection Tools, HDK designs, and SDK examples.",
-        searchPlaceholder: "Search part no., package, or peripheral (e.g. MH2429, CAN-FD, QFN20)...",
+        searchPlaceholder: "Search part no., package, or peripheral (press Enter for table)...",
+        selSearchPlaceholder: "Search part / pkg / peripheral...",
+        emptyWithParts: (n) => `No matching series card, but ${n} part(s) matched in Selection Guide (press Enter)`,
+        jumpToSelBtn: "View in Selection Guide →",
         openGithub: "GitHub Repository ↗",
         openGitee: "Gitee Mirror ↗",
         empty: "No matching MCU series found.",
@@ -1544,6 +1627,8 @@
       $("heroTitle").textContent = t.title;
       $("heroDesc").textContent = t.desc;
       $("searchInput").placeholder = t.searchPlaceholder;
+      $("selSearchInput").placeholder = t.selSearchPlaceholder;
+      syncSearchInputs();
       $("footerLeft").textContent = t.footer;
       $("tabDocsLabel").textContent = t.tabDocs;
       $("tabSelLabel").textContent = t.tabSel;
@@ -1625,7 +1710,26 @@
 
       const grid = $("chipGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
+        const partHits = kw
+          ? (selectionData.parts || []).filter((p) => {
+              const hay = `${p.partNo} ${p.family} ${p.series} ${p.core} ${p.package} ${p.flash} ${p.sram} ${(p.peripherals || []).join(" ")}`.toLowerCase();
+              return hay.includes(kw);
+            }).length
+          : 0;
+        if (partHits > 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div style="margin-bottom:14px;">${escapeHtml(t.emptyWithParts(partHits))}</div>
+              <button id="emptyJumpSelBtn" class="pill-btn active" type="button">${escapeHtml(t.jumpToSelBtn)}</button>
+            </div>`;
+          $("emptyJumpSelBtn").addEventListener("click", () => {
+            state.view = "selection";
+            state.selSeries = "ALL";
+            render();
+          });
+        } else {
+          grid.innerHTML = `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
+        }
         return;
       }
 
@@ -2065,6 +2169,8 @@
       state.selVolts.clear();
       state.selPkgTypes.clear();
       state.selFeatures.clear();
+      state.search = "";
+      syncSearchInputs();
       renderSelectionTable();
     });
 
@@ -2138,34 +2244,48 @@
       });
     });
 
+    function syncSearchInputs() {
+      const val = state.search;
+      if ($("searchInput").value !== val) $("searchInput").value = val;
+      if ($("selSearchInput").value !== val) $("selSearchInput").value = val;
+      $("searchClearBtn").classList.toggle("hidden", !val);
+      $("selSearchClearBtn").classList.toggle("hidden", !val);
+    }
+
     $("searchInput").addEventListener("input", (e) => {
       state.search = e.target.value;
-      $("searchClearBtn").classList.toggle("hidden", !state.search);
-      const kw = state.search.trim().toLowerCase();
-      if (kw && state.view === "docs") {
-        // 全局搜索：若输入的是具体料号/封装/外设且卡片未命中，自动无缝切到选型表
-        const cardHit = config.chips.some((chip) => {
-          const hay = `${chip.id} ${chip.series} ${chip.summary.zh} ${chip.summary.en} ${(chip.tags || []).join(" ")}`.toLowerCase();
-          return hay.includes(kw);
-        });
-        const partHit = (selectionData.parts || []).some((p) => {
-          const hay = `${p.partNo} ${p.family} ${p.series} ${p.core} ${p.package} ${p.flash} ${p.sram} ${(p.peripherals || []).join(" ")}`.toLowerCase();
-          return hay.includes(kw);
-        });
-        if (!cardHit && partHit) {
-          state.view = "selection";
-          state.selSeries = "ALL";
-        }
-      }
+      syncSearchInputs();
       render();
+    });
+
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && state.search.trim() && state.view === "docs") {
+        e.preventDefault();
+        state.view = "selection";
+        state.selSeries = "ALL";
+        render();
+        $("selSearchInput").focus();
+      }
     });
 
     $("searchClearBtn").addEventListener("click", () => {
       state.search = "";
-      $("searchInput").value = "";
-      $("searchClearBtn").classList.add("hidden");
+      syncSearchInputs();
       $("searchInput").focus();
       render();
+    });
+
+    $("selSearchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      syncSearchInputs();
+      renderSelectionTable();
+    });
+
+    $("selSearchClearBtn").addEventListener("click", () => {
+      state.search = "";
+      syncSearchInputs();
+      $("selSearchInput").focus();
+      renderSelectionTable();
     });
 
     $("footerGithub").addEventListener("click", () => trackEvent("footer-click", { platform: "github" }));

@@ -58,8 +58,8 @@ window.MEGAHUNT_CONFIG = {
       giteeRepo: "megahunt-mh21xx-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，覆盖 48–144 脚多封装，适配工控与智能终端。",
-        en: "Mainstream M3 up to 1MB Flash & 96K SRAM with SM1–SM7/AES crypto, TRNG, 3× ADC/2× DAC, FSMC/LCD, CAN, USB, SDIO & ETH across 48–144 pins for industrial & smart devices.",
+        zh: "主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，适配工控与智能终端。",
+        en: "Mainstream M3 up to 1MB Flash & 96K SRAM with SM1–SM7/AES crypto, TRNG, 3× ADC/2× DAC, FSMC/LCD, CAN, USB, SDIO & ETH for industrial & smart devices.",
       },
       tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
       quickLinks: [
