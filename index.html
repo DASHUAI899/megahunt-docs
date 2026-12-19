@@ -195,6 +195,33 @@
       display: none;
     }
 
+    .hero-search-hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-search-hint.hidden {
+      display: none;
+    }
+
+    .hero-search-hint button {
+      border: none;
+      background: transparent;
+      color: var(--accent-blue);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hero-search-hint button:hover {
+      text-decoration: underline;
+    }
+
     .sel-search {
       position: relative;
       width: 240px;
@@ -1158,9 +1185,10 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="searchInput" class="search-input" type="text" placeholder="搜索芯片料号、封装或外设，如 MH2429、CAN-FD、QFN20..." />
+        <input id="searchInput" class="search-input" type="text" placeholder="搜索芯片料号、封装或外设，按回车跳转选型表..." />
         <button id="searchClearBtn" class="search-clear hidden" type="button" aria-label="Clear">×</button>
       </div>
+      <div id="heroSearchHint" class="hero-search-hint hidden"></div>
     </section>
 
     <section id="chipGrid" class="chip-grid">
@@ -1444,6 +1472,8 @@
         selSearchPlaceholder: "搜索料号 / 封装 / 外设...",
         emptyWithParts: (n) => `未找到匹配的系列卡片，但在芯片选型表中找到 ${n} 款匹配料号（按回车可直达）`,
         jumpToSelBtn: "前往芯片选型表查看 →",
+        liveSearchHint: (cards, parts) => `匹配 ${cards} 个系列 · 选型表 ${parts} 款料号`,
+        liveSearchJump: "按 Enter 或点击查看选型表 →",
         openGithub: "GitHub 仓库 ↗",
         openGitee: "Gitee 仓库 ↗",
         empty: "未找到匹配的芯片型号，请尝试其他关键词。",
@@ -1509,6 +1539,8 @@
         selSearchPlaceholder: "Search part / pkg / peripheral...",
         emptyWithParts: (n) => `No matching series card, but ${n} part(s) matched in Selection Guide (press Enter)`,
         jumpToSelBtn: "View in Selection Guide →",
+        liveSearchHint: (cards, parts) => `${cards} series · ${parts} parts matched`,
+        liveSearchJump: "Press Enter or click to view table →",
         openGithub: "GitHub Repository ↗",
         openGitee: "Gitee Mirror ↗",
         empty: "No matching MCU series found.",
@@ -1607,6 +1639,133 @@
         .replace(/"/g, "&quot;");
     }
 
+    const SEARCH_ALIASES = {
+      canfd: "can-fd",
+      opamp: "opa",
+      "运放": "opa",
+      "运算放大器": "opa",
+      "比较器": "comp",
+      "以太网": "eth",
+      "网口": "eth",
+      ethernet: "eth",
+      "加密": "crypto",
+      "国密": "crypto",
+      "硬件加密": "crypto",
+      "随机数": "trng",
+      "串口": "uart",
+      usart: "uart",
+      iic: "i2c",
+      "显示": "lcd",
+      "显示屏": "lcd",
+      "摄像头": "dcmi",
+      "1mb": "1024k",
+      "1m": "1024k",
+    };
+
+    function parseSearchTokens(raw) {
+      const normalized = String(raw || "")
+        .toLowerCase()
+        .replace(/×/g, "x")
+        .replace(/[,，、;；]+/g, " ")
+        .replace(/can\s*-?\s*fd/g, "can-fd")
+        .replace(/usb\s*(?:otg\s*)?hs/g, "usbhs")
+        .replace(/usb\s*(?:otg\s*)?fs/g, "usbfs")
+        .trim();
+      if (!normalized) return [];
+      return normalized
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((tok) => SEARCH_ALIASES[tok] || tok);
+    }
+
+    function buildPartSearchText(p) {
+      if (p._searchText) return p._searchText;
+      const coreShort = String(p.core || "").replace(/cortex-/i, "");
+      const extras = [];
+      if (p.freqMHz) extras.push(`${p.freqMHz}m`, `${p.freqMHz}mhz`);
+      if ((p.flashKB || 0) >= 1024) extras.push("1mb", "1m");
+      if (p.psram) extras.push("psram", p.psram);
+      if (p.canType === "CAN-FD") extras.push("can-fd", "canfd", "can");
+      else if (p.can) extras.push("can");
+      if (p.usb) extras.push("usb", p.usb);
+      if (/hs/i.test(p.usb || "") || (p.peripherals || []).some((x) => /hs/i.test(x))) extras.push("usbhs");
+      if (/fs/i.test(p.usb || "") || (p.peripherals || []).some((x) => /fs/i.test(x))) extras.push("usbfs");
+      if (p.eth) extras.push("eth", "ethernet");
+      if (p.sdio) extras.push("sdio");
+      if (p.crypto) extras.push("crypto");
+      if (p.adc) extras.push("adc", p.adc);
+      if (p.dac) extras.push("dac", p.dac);
+      if (p.voltage) {
+        extras.push(p.voltage);
+        if (p.voltage.includes("1.8")) extras.push("1.8v");
+        if (p.voltage.includes("2.0")) extras.push("2.0v");
+        if (p.voltage.includes("2.8")) extras.push("2.8v");
+      }
+      const raw = [
+        p.partNo,
+        p.family,
+        p.series,
+        p.core,
+        coreShort,
+        p.package,
+        p.flash,
+        p.sram,
+        ...(p.peripherals || []),
+        ...(p.analog || []),
+        ...(p.timers || []),
+        ...extras,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .replace(/×/g, "x");
+      p._searchText = raw;
+      return raw;
+    }
+
+    const BOUNDARY_TOKENS = new Set(["opa", "comp", "eth", "can", "adc", "dac", "i2c", "i2s", "spi", "lcd", "usb"]);
+
+    function matchToken(hay, tok) {
+      if (BOUNDARY_TOKENS.has(tok)) {
+        return new RegExp(`(?:^|[^a-z])${tok}(?![a-z])`).test(hay);
+      }
+      return hay.includes(tok);
+    }
+
+    function matchPartByTokens(p, tokens) {
+      if (!tokens.length) return true;
+      const hay = buildPartSearchText(p);
+      return tokens.every((tok) => matchToken(hay, tok));
+    }
+
+    function buildChipSearchText(chip) {
+      if (chip._searchText) return chip._searchText;
+      const seriesParts = (selectionData.parts || []).filter(
+        (p) => String(p.series || "").toUpperCase() === String(chip.id || "").toUpperCase()
+      );
+      const partHay = seriesParts.map((p) => buildPartSearchText(p)).join(" ");
+      chip._searchText = [
+        chip.id,
+        chip.series,
+        ...(chip.specs || []),
+        chip.summary?.zh,
+        chip.summary?.en,
+        ...(chip.tags || []),
+        partHay,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .replace(/×/g, "x");
+      return chip._searchText;
+    }
+
+    function matchChipByTokens(chip, tokens) {
+      if (!tokens.length) return true;
+      const hay = buildChipSearchText(chip);
+      return tokens.every((tok) => matchToken(hay, tok));
+    }
+
     function buildRepoUrl(chip, platform, subPath = "") {
       const branch = encodeURIComponent(chip.branch || "master");
       const encodedSub = subPath
@@ -1701,21 +1860,33 @@
         return;
       }
 
-      const kw = state.search.trim().toLowerCase();
-      const filtered = config.chips.filter((chip) => {
-        if (!kw) return true;
-        const hay = `${chip.id} ${chip.series} ${chip.summary.zh} ${chip.summary.en} ${(chip.tags || []).join(" ")}`.toLowerCase();
-        return hay.includes(kw);
-      });
+      const tokens = parseSearchTokens(state.search);
+      const filtered = config.chips.filter((chip) => matchChipByTokens(chip, tokens));
+      const partHits = tokens.length
+        ? (selectionData.parts || []).filter((p) => matchPartByTokens(p, tokens)).length
+        : 0;
+
+      const hintEl = $("heroSearchHint");
+      if (tokens.length && (filtered.length > 0 || partHits > 0)) {
+        hintEl.innerHTML = `<span>${escapeHtml(t.liveSearchHint(filtered.length, partHits))}</span>${
+          partHits > 0 ? `<button id="hintJumpSelBtn" type="button">${escapeHtml(t.liveSearchJump)}</button>` : ""
+        }`;
+        hintEl.classList.remove("hidden");
+        const jumpBtn = $("hintJumpSelBtn");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            state.view = "selection";
+            state.selSeries = "ALL";
+            render();
+          });
+        }
+      } else {
+        hintEl.classList.add("hidden");
+        hintEl.innerHTML = "";
+      }
 
       const grid = $("chipGrid");
       if (!filtered.length) {
-        const partHits = kw
-          ? (selectionData.parts || []).filter((p) => {
-              const hay = `${p.partNo} ${p.family} ${p.series} ${p.core} ${p.package} ${p.flash} ${p.sram} ${(p.peripherals || []).join(" ")}`.toLowerCase();
-              return hay.includes(kw);
-            }).length
-          : 0;
         if (partHits > 0) {
           grid.innerHTML = `
             <div class="empty-state">
@@ -1887,7 +2058,7 @@
         return u.startsWith(type);
       };
 
-      const kw = state.search.trim().toLowerCase();
+      const tokens = parseSearchTokens(state.search);
       let filtered = parts.filter((p) => {
         if (state.selSeries !== "ALL" && p.series !== state.selSeries) return false;
         if (state.selCores.size > 0) {
@@ -1939,10 +2110,7 @@
         if (state.selFeatures.has("ltdc") && !/\bLTDC\b/.test(pStr)) return false;
         if (state.selFeatures.has("lcd") && !/\bLCD\b/.test(pStr)) return false;
         if (state.selFeatures.has("dcmi") && !/\bDCMI\b/.test(pStr)) return false;
-        if (kw) {
-          const hay = `${p.partNo} ${p.family} ${p.series} ${p.core} ${p.package} ${p.flash} ${p.sram} ${(p.peripherals || []).join(" ")}`.toLowerCase();
-          if (!hay.includes(kw)) return false;
-        }
+        if (tokens.length && !matchPartByTokens(p, tokens)) return false;
         return true;
       });
 
@@ -2265,6 +2433,10 @@
         state.selSeries = "ALL";
         render();
         $("selSearchInput").focus();
+      } else if (e.key === "Escape" && state.search) {
+        state.search = "";
+        syncSearchInputs();
+        render();
       }
     });
 
@@ -2279,6 +2451,14 @@
       state.search = e.target.value;
       syncSearchInputs();
       renderSelectionTable();
+    });
+
+    $("selSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.search) {
+        state.search = "";
+        syncSearchInputs();
+        renderSelectionTable();
+      }
     });
 
     $("selSearchClearBtn").addEventListener("click", () => {
