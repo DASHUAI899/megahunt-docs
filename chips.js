@@ -50,6 +50,27 @@ window.MEGAHUNT_CONFIG = {
       ],
     },
     {
+      id: "MH21xx",
+      series: "MH21xx Series",
+      branch: "main",
+      specs: ["Cortex-M3", "216 MHz", "Up to 1MB Flash"],
+      githubRepo: "megahunt-mh21xx-mcu-documentation",
+      giteeRepo: "megahunt-mh21xx-mcu-documentation",
+      badge: { zh: "全套开发资料", en: "Complete Docs" },
+      summary: {
+        zh: "主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，覆盖 48–144 脚多封装，适配工控与智能终端。",
+        en: "Mainstream M3 up to 1MB Flash & 96K SRAM with SM1–SM7/AES crypto, TRNG, 3× ADC/2× DAC, FSMC/LCD, CAN, USB, SDIO & ETH across 48–144 pins for industrial & smart devices.",
+      },
+      tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
+      quickLinks: [
+        { key: "datasheet", label: { zh: "数据手册 (Datasheet)", en: "Datasheet" }, path: "Datasheet" },
+        { key: "reference-manual", label: { zh: "参考手册 (RM)", en: "Reference Manual" }, path: "Reference Manual" },
+        { key: "hdk", label: { zh: "HDK 硬件参考", en: "HDK Hardware" }, path: "HDK" },
+        { key: "sdk", label: { zh: "SDK 开发包", en: "SDK Release" }, path: "SDK RELEASE" },
+        { key: "pack", label: { zh: "DFP Pack", en: "DFP Pack" }, path: "Pack" },
+      ],
+    },
+    {
       id: "MH2030A",
       series: "MH2030A Series",
       branch: "master",
