@@ -39,6 +39,10 @@
       padding: 0;
     }
 
+    html, body {
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background:
@@ -612,6 +616,39 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px 0;
+        gap: 8px;
+      }
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        font-size: 0.72rem;
+      }
+      .brand-name {
+        font-size: 0.86rem;
+      }
+      .topbar-controls {
+        gap: 6px;
+      }
+      .seg-btn {
+        padding: 4px 9px;
+        font-size: 0.72rem;
+      }
+      .qa-top-btn {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+      }
+      .sel-shell {
+        padding: 14px 12px 16px;
+      }
+      .hero-search .search-input {
+        font-size: 0.84rem;
+        height: 42px;
+      }
+    }
+
     /* 卡片核心参数一行 */
     .spec-line {
       display: flex;
@@ -648,6 +685,8 @@
 
     /* 选型表面板 */
     .sel-shell {
+      max-width: 100%;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -703,6 +742,14 @@
       color: var(--accent-blue);
     }
 
+    .pill-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+    }
+
     .sel-subbar {
       display: flex;
       flex-wrap: wrap;
@@ -726,7 +773,9 @@
     }
 
     .sel-table-wrap {
-      overflow-x: auto;
+      overflow: auto;
+      max-height: calc(100vh - 230px);
+      min-height: 320px;
       border: 1px solid #f1f5f9;
       border-radius: 12px;
       background: #fff;
@@ -734,15 +783,17 @@
 
     .sel-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.82rem;
-      min-width: 1020px;
+      min-width: 1060px;
       font-variant-numeric: tabular-nums;
     }
 
     .sel-table th {
       position: sticky;
       top: 0;
+      z-index: 3;
       background: #f8fafc;
       color: var(--text-secondary);
       font-weight: 600;
@@ -751,6 +802,31 @@
       padding: 11px 10px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+    }
+
+    .sel-table th:last-child,
+    .sel-table td:last-child {
+      position: sticky;
+      right: 0;
+      box-shadow: -6px 0 12px -8px rgba(15, 23, 42, 0.14);
+    }
+
+    .sel-table th:last-child {
+      z-index: 4;
+      background: #f8fafc;
+    }
+
+    .sel-table td:last-child {
+      z-index: 2;
+      background: #fff;
+    }
+
+    .sel-table tbody tr:nth-child(even) td:last-child {
+      background: #fafcff;
+    }
+
+    .sel-table tbody tr:hover td:last-child {
+      background: #f1f6fe;
     }
 
     .sel-table th.col-left,
@@ -1367,9 +1443,9 @@
         <button class="pill-btn active" data-qa-chip="General">通用</button>
         <button class="pill-btn" data-qa-chip="MH242x">MH242x</button>
         <button class="pill-btn" data-qa-chip="MH22xx">MH22xx</button>
+        <button class="pill-btn" data-qa-chip="MH21xx">MH21xx</button>
         <button class="pill-btn" data-qa-chip="MH2030A">MH2030A</button>
         <button class="pill-btn" data-qa-chip="MH2030B">MH2030B</button>
-        <button class="pill-btn" data-qa-chip="MH21xx">MH21xx</button>
       </div>
       <div class="qa-card-grid">
         <a id="qaDiscussionsLink" class="qa-option" href="https://github.com/DASHUAI899/megahunt-docs/discussions" target="_blank" rel="noopener">
@@ -1641,6 +1717,10 @@
 
     const SEARCH_ALIASES = {
       canfd: "can-fd",
+      "cortex-m4f": "m4f",
+      "cortex-m4": "m4",
+      "cortex-m3": "m3",
+      "cortex-m0": "m0",
       opamp: "opa",
       "运放": "opa",
       "运算放大器": "opa",
@@ -1663,16 +1743,39 @@
       "定时器": "timer",
       "32位定时器": "32bit",
       "高级定时器": "adv",
+      "唤醒": "wakeup",
+      "免晶振": "免晶体",
+      "无晶振": "免晶体",
+      "crystal-less": "免晶体",
+      "flash-lite": "flash-lite",
+      "flashlite": "flash-lite",
+    };
+
+    const SERIES_ARCH_KEYWORDS = {
+      MH242X: "cortex-m4f m4f fpu pga pcrop wakeup 唤醒 免晶体 旗舰 高性能 工控 电机 电源 hmi 智能终端 industrial motor power",
+      MH22XX: "fpu dsp dspcore 自研dsp 免晶体 usb免晶体 pcrop wakeup 唤醒 低功耗 0.8ua 工控 物联网 安全终端 便携仪表 industrial iot security portable",
+      MH21XX: "sm1 sm3 sm4 sm7 国密 硬件加密 主流通用 工控 智能终端 mainstream industrial smart",
+      MH2030A: "divsqrt 硬件除 开方 校验sram parity 大存储 智能家电 工业传感 多串口 消费电子 appliances sensing",
+      MH2030B: "tzws flash-lite 零等待 zero-wait wakeup 唤醒 1.3ua 5v耐压 5v-tolerant 传感模块 便携 低功耗 紧凑控制板 compact sensor battery",
     };
 
     function parseSearchTokens(raw) {
       const normalized = String(raw || "")
         .toLowerCase()
-        .replace(/×/g, "x")
+        .replace(/[×®]/g, (ch) => (ch === "×" ? "x" : ""))
         .replace(/[,，、;；]+/g, " ")
         .replace(/can\s*-?\s*fd/g, "can-fd")
+        .replace(/cortex\s*-?\s*m4f/g, "m4f")
+        .replace(/cortex\s*-?\s*m4/g, "m4")
+        .replace(/cortex\s*-?\s*m3/g, "m3")
+        .replace(/cortex\s*-?\s*m0/g, "m0")
+        .replace(/flash\s*-?\s*lite/g, "flash-lite")
+        .replace(/dsp\s+core/g, "dspcore")
         .replace(/usb\s*(?:otg\s*)?hs/g, "usbhs")
         .replace(/usb\s*(?:otg\s*)?fs/g, "usbfs")
+        .replace(/(?:^|\s)(\d+)\s*x?\s*(adc|dac|opa|opamp|comp|can-fd|can|uart|usart|spi|i2c|iic|i2s)(?=\s|$)/g, (_, n, k) => ` ${SEARCH_ALIASES[k] || k}:${n}`)
+        .replace(/(?:^|\s)(adc|dac|opa|opamp|comp|can-fd|can|uart|usart|spi|i2c|iic|i2s)\s*(?:x|:|\s)\s*(\d+)(?=\s|$)/g, (_, k, n) => ` ${SEARCH_ALIASES[k] || k}:${n}`)
+        .replace(/(?:^|\s)(adc|dac|opa|comp|can|uart|spi|i2c|i2s)(\d+)(?=\s|$)/g, (_, k, n) => ` ${k}:${n}`)
         .trim();
       if (!normalized) return [];
       return normalized
@@ -1696,8 +1799,26 @@
       if (p.eth) extras.push("eth", "ethernet");
       if (p.sdio) extras.push("sdio");
       if (p.crypto) extras.push("crypto");
-      if (p.adc) extras.push("adc", p.adc);
-      if (p.dac) extras.push("dac", p.dac);
+      if (p.adc) {
+        extras.push("adc", p.adc);
+        const am = String(p.adc).match(/^(\d+)/);
+        if (am) extras.push(`adc:${am[1]}`);
+      }
+      if (p.dac) {
+        extras.push("dac", p.dac);
+        const dm = String(p.dac).match(/^(\d+)/);
+        if (dm) extras.push(`dac:${dm[1]}`);
+      }
+      if (p.can) {
+        extras.push(`can:${p.can}`);
+        if (p.canType === "CAN-FD") extras.push(`can-fd:${p.can}`);
+      }
+      if (p.uart) {
+        const uSum = (String(p.uart).match(/\d+/g) || []).reduce((s, n) => s + parseInt(n, 10), 0);
+        if (uSum) extras.push(`uart:${uSum}`);
+      }
+      if (p.spi) extras.push(`spi:${p.spi}`);
+      if (p.i2c) extras.push(`i2c:${p.i2c}`);
       if ((p.timers || []).length > 0) {
         extras.push("tim", "timer", "pwm");
         if (p.timers.some((x) => /^32b/i.test(x))) extras.push("32bit", "32-bit");
@@ -1708,6 +1829,7 @@
         if (p.voltage.includes("2.0")) extras.push("2.0v");
         if (p.voltage.includes("2.8")) extras.push("2.8v");
       }
+      const seriesArch = SERIES_ARCH_KEYWORDS[String(p.series || "").toUpperCase()] || "";
       const raw = [
         p.partNo,
         p.family,
@@ -1721,16 +1843,17 @@
         ...(p.analog || []),
         ...(p.timers || []),
         ...extras,
+        seriesArch,
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
-        .replace(/×/g, "x");
+        .replace(/[×®]/g, (ch) => (ch === "×" ? "x" : ""));
       p._searchText = raw;
       return raw;
     }
 
-    const BOUNDARY_TOKENS = new Set(["opa", "comp", "eth", "can", "adc", "dac", "i2c", "i2s", "spi", "lcd", "usb"]);
+    const BOUNDARY_TOKENS = new Set(["opa", "comp", "eth", "can", "adc", "dac", "i2c", "i2s", "spi", "lcd", "usb", "m0", "m3", "m4", "m4f", "dsp", "fpu", "pga"]);
 
     function matchToken(hay, tok) {
       if (BOUNDARY_TOKENS.has(tok)) {
@@ -1758,12 +1881,13 @@
         chip.summary?.zh,
         chip.summary?.en,
         ...(chip.tags || []),
+        SERIES_ARCH_KEYWORDS[String(chip.id || "").toUpperCase()] || "",
         partHay,
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
-        .replace(/×/g, "x");
+        .replace(/[×®]/g, (ch) => (ch === "×" ? "x" : ""));
       return chip._searchText;
     }
 
@@ -1789,6 +1913,9 @@
     function render() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.title = state.lang === "zh"
+        ? "MEGAHUNT GP MCU 开发者中心 | 兆讯通用 MCU"
+        : "MEGAHUNT GP MCU Developer Center";
       $("brandText").textContent = t.brand;
       $("heroTitle").textContent = t.title;
       $("heroDesc").textContent = t.desc;
@@ -1937,7 +2064,7 @@
             <article class="chip-card">
               <div class="chip-head">
                 <div class="chip-title">${escapeHtml(chip.id)}</div>
-                <div class="chip-series">${escapeHtml(chip.series)}</div>
+                <div class="chip-series">${escapeHtml(chip.role?.[state.lang] || chip.series)}</div>
               </div>
               <div class="spec-line">
                 ${(chip.specs || []).map((s) => `<span class="spec-chip">${escapeHtml(s)}</span>`).join("")}
@@ -1985,10 +2112,18 @@
       });
     }
 
+    const SERIES_ORDER = ["MH242x", "MH22xx", "MH21xx", "MH2030A", "MH2030B"];
+
     function renderSelectionTable() {
       const t = I18N[state.lang];
       const parts = selectionData.parts || [];
-      const seriesList = ["ALL", ...Array.from(new Set(parts.map((p) => p.series)))];
+      const uniqueSeries = Array.from(new Set(parts.map((p) => p.series)));
+      uniqueSeries.sort((a, b) => {
+        const ia = SERIES_ORDER.indexOf(a);
+        const ib = SERIES_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      const seriesList = ["ALL", ...uniqueSeries];
 
       const pillsEl = $("selSeriesPills");
       pillsEl.innerHTML = seriesList
@@ -2065,60 +2200,89 @@
         return u.startsWith(type);
       };
 
-      const tokens = parseSearchTokens(state.search);
-      let filtered = parts.filter((p) => {
-        if (state.selSeries !== "ALL" && p.series !== state.selSeries) return false;
-        if (state.selCores.size > 0) {
-          const coreOk = Array.from(state.selCores).some((c) => String(p.core || "").includes(c));
-          if (!coreOk) return false;
-        }
-        if (state.selFlashes.size > 0) {
-          const flashOk = Array.from(state.selFlashes).some((b) => matchFlashBucket(p.flashKB || 0, b));
-          if (!flashOk) return false;
-        }
-        if (state.selSrams.size > 0) {
-          const sramOk = Array.from(state.selSrams).some((b) => matchSramBucket(p.sram, b));
-          if (!sramOk) return false;
-        }
-        if (state.selPins.size > 0) {
-          const pinOk = Array.from(state.selPins).some((b) => matchPinBucket(p.package, b));
-          if (!pinOk) return false;
-        }
-        if (state.selVolts.size > 0) {
-          if (!state.selVolts.has(String(p.voltage || "").trim())) return false;
-        }
-        if (state.selPkgTypes.size > 0) {
-          const pkgOk = Array.from(state.selPkgTypes).some((tp) => matchPkgType(p.package, tp));
-          if (!pkgOk) return false;
-        }
+      const matchSingleFeat = (p, feat) => {
         const pStr = (p.peripherals || []).join(" ").toUpperCase();
         const aStr = (p.analog || []).join(" ").toUpperCase();
-        if (state.selFeatures.has("uart") && !p.uart) return false;
-        if (state.selFeatures.has("spi") && !p.spi) return false;
-        if (state.selFeatures.has("i2c") && !p.i2c) return false;
-        if (state.selFeatures.has("i2s") && !/\bI2S\b/.test(pStr)) return false;
-        if (state.selFeatures.has("can") && !p.can) return false;
-        if (state.selFeatures.has("canfd") && p.canType !== "CAN-FD") return false;
-        if (state.selFeatures.has("usb") && !p.usb) return false;
-        if (state.selFeatures.has("usbhs") && !/USB\s*OTG\s*HS/i.test(pStr) && !/HS/i.test(p.usb || "")) return false;
-        if (state.selFeatures.has("eth") && !p.eth) return false;
-        if (state.selFeatures.has("sdio") && !p.sdio) return false;
-        if (state.selFeatures.has("qspi") && !/\bQSPI\b/.test(pStr)) return false;
-        if (state.selFeatures.has("ospi") && !/\bOSPI\b/.test(pStr)) return false;
-        if (state.selFeatures.has("fsmc") && !/\bFSMC\b/.test(pStr)) return false;
-        if (state.selFeatures.has("sdram") && !/\bSDRAM\b/.test(pStr)) return false;
-        if (state.selFeatures.has("psram") && !p.psram) return false;
-        if (state.selFeatures.has("adc") && !p.adc && !/\bADC\b/.test(aStr)) return false;
-        if (state.selFeatures.has("dac") && !p.dac && !/\bDAC\b/.test(aStr)) return false;
-        if (state.selFeatures.has("opa") && !/\bOPA\b/.test(aStr)) return false;
-        if (state.selFeatures.has("comp") && !/\bCOMP\b/.test(aStr)) return false;
-        if (state.selFeatures.has("crypto") && !p.crypto) return false;
-        if (state.selFeatures.has("trng") && !/\bTRNG\b/.test(pStr)) return false;
-        if (state.selFeatures.has("ltdc") && !/\bLTDC\b/.test(pStr)) return false;
-        if (state.selFeatures.has("lcd") && !/\bLCD\b/.test(pStr)) return false;
-        if (state.selFeatures.has("dcmi") && !/\bDCMI\b/.test(pStr)) return false;
+        if (feat === "uart") return Boolean(p.uart);
+        if (feat === "spi") return Boolean(p.spi);
+        if (feat === "i2c") return Boolean(p.i2c);
+        if (feat === "i2s") return /\bI2S\b/.test(pStr);
+        if (feat === "can") return Boolean(p.can);
+        if (feat === "canfd") return p.canType === "CAN-FD";
+        if (feat === "usb") return Boolean(p.usb);
+        if (feat === "usbhs") return /USB\s*OTG\s*HS/i.test(pStr) || /HS/i.test(p.usb || "");
+        if (feat === "eth") return Boolean(p.eth);
+        if (feat === "sdio") return Boolean(p.sdio);
+        if (feat === "qspi") return /\bQSPI\b/.test(pStr);
+        if (feat === "ospi") return /\bOSPI\b/.test(pStr);
+        if (feat === "fsmc") return /\bFSMC\b/.test(pStr);
+        if (feat === "sdram") return /\bSDRAM\b/.test(pStr);
+        if (feat === "psram") return Boolean(p.psram);
+        if (feat === "adc") return Boolean(p.adc) || /\bADC\b/.test(aStr);
+        if (feat === "dac") return Boolean(p.dac) || /\bDAC\b/.test(aStr);
+        if (feat === "opa") return /\bOPA\b/.test(aStr);
+        if (feat === "comp") return /\bCOMP\b/.test(aStr);
+        if (feat === "crypto") return Boolean(p.crypto);
+        if (feat === "trng") return /\bTRNG\b/.test(pStr);
+        if (feat === "ltdc") return /\bLTDC\b/.test(pStr);
+        if (feat === "lcd") return /\bLCD\b/.test(pStr);
+        if (feat === "dcmi") return /\bDCMI\b/.test(pStr);
+        return true;
+      };
+
+      const tokens = parseSearchTokens(state.search);
+
+      const matchesPart = (p, skipDim = "") => {
+        if (state.selSeries !== "ALL" && p.series !== state.selSeries) return false;
+        if (skipDim !== "core" && state.selCores.size > 0) {
+          if (!Array.from(state.selCores).some((c) => String(p.core || "").includes(c))) return false;
+        }
+        if (skipDim !== "flash" && state.selFlashes.size > 0) {
+          if (!Array.from(state.selFlashes).some((b) => matchFlashBucket(p.flashKB || 0, b))) return false;
+        }
+        if (skipDim !== "sram" && state.selSrams.size > 0) {
+          if (!Array.from(state.selSrams).some((b) => matchSramBucket(p.sram, b))) return false;
+        }
+        if (skipDim !== "pin" && state.selPins.size > 0) {
+          if (!Array.from(state.selPins).some((b) => matchPinBucket(p.package, b))) return false;
+        }
+        if (skipDim !== "volt" && state.selVolts.size > 0) {
+          if (!state.selVolts.has(String(p.voltage || "").trim())) return false;
+        }
+        if (skipDim !== "pkgtype" && state.selPkgTypes.size > 0) {
+          if (!Array.from(state.selPkgTypes).some((tp) => matchPkgType(p.package, tp))) return false;
+        }
+        for (const f of state.selFeatures) {
+          if (skipDim === `feat:${f}`) continue;
+          if (!matchSingleFeat(p, f)) return false;
+        }
         if (tokens.length && !matchPartByTokens(p, tokens)) return false;
         return true;
+      };
+
+      let filtered = parts.filter((p) => matchesPart(p));
+
+      // 联动防呆：若某个未选中的筛选项在当前条件下匹配 0 款料号，自动置灰禁用
+      const updateAvail = (selector, dataKey, activeSet, skipDim, testFn) => {
+        const base = parts.filter((p) => matchesPart(p, skipDim));
+        document.querySelectorAll(selector).forEach((btn) => {
+          const val = btn.dataset[dataKey];
+          const isActive = activeSet.has(val);
+          const hasAny = isActive || base.some((p) => testFn(p, val));
+          btn.disabled = !hasAny;
+        });
+      };
+      updateAvail("#filterDrawer [data-core]", "core", state.selCores, "core", (p, v) => String(p.core || "").includes(v));
+      updateAvail("#filterDrawer [data-flash]", "flash", state.selFlashes, "flash", (p, v) => matchFlashBucket(p.flashKB || 0, v));
+      updateAvail("#filterDrawer [data-sram]", "sram", state.selSrams, "sram", (p, v) => matchSramBucket(p.sram, v));
+      updateAvail("#filterDrawer [data-pin]", "pin", state.selPins, "pin", (p, v) => matchPinBucket(p.package, v));
+      updateAvail("#filterDrawer [data-volt]", "volt", state.selVolts, "volt", (p, v) => String(p.voltage || "").trim() === v);
+      updateAvail("#filterDrawer [data-pkgtype]", "pkgtype", state.selPkgTypes, "pkgtype", (p, v) => matchPkgType(p.package, v));
+      document.querySelectorAll("#filterDrawer [data-feat]").forEach((btn) => {
+        const f = btn.dataset.feat;
+        const isActive = state.selFeatures.has(f);
+        const hasAny = isActive || filtered.some((p) => matchSingleFeat(p, f));
+        btn.disabled = !hasAny;
       });
 
       if (state.selSort === "freq_desc") {
@@ -2263,19 +2427,20 @@
     function openCompareModal() {
       const selected = (selectionData.parts || []).filter((p) => state.compareSet.has(p.partNo));
       if (selected.length < 2) return;
+      const isZh = state.lang === "zh";
       const rows = [
-        ["所属系列 / Series", (p) => `${p.series} (${p.family})`],
-        ["内核 / Core", (p) => p.core],
-        ["最高主频 / Freq", (p) => `${p.freqMHz} MHz`],
-        ["FLASH", (p) => p.flash],
+        [isZh ? "所属系列" : "Series", (p) => (p.family && p.family !== p.series ? `${p.series} (${p.family})` : p.series)],
+        [isZh ? "内核" : "Core", (p) => p.core],
+        [isZh ? "最高主频" : "Max Freq", (p) => `${p.freqMHz} MHz`],
+        ["Flash", (p) => p.flash],
         ["SRAM / PSRAM", (p) => (p.psram ? `${p.sram} + ${p.psram} PSRAM` : p.sram)],
-        ["GPIO", (p) => p.gpio || "-"],
+        ["GPIO", (p) => p.gpio || "—"],
         ["UART / SPI / I2C", (p) => `UART:${p.uart || "-"} · SPI:${p.spi || "-"} · I2C:${p.i2c || "-"}`],
         ["CAN / USB / ETH", (p) => [p.can ? `${p.canType}:${p.can}` : "", p.usb ? `USB(${p.usb})` : "", p.eth ? `ETH:${p.eth}` : ""].filter(Boolean).join(" · ") || "—"],
-        ["安全 / 存储扩展", (p) => (p.peripherals || []).filter((x) => /CRYPTO|TRNG|SDIO|QSPI|OSPI|FSMC|SDRAM/.test(x)).join(", ") || "—"],
-        ["模拟外设 / Analog", (p) => (p.analog || []).join(", ") || "—"],
-        ["封装 / Package", (p) => p.package || "-"],
-        ["工作电压 / Voltage", (p) => p.voltage || "-"],
+        [isZh ? "安全 / 存储扩展" : "Security / Storage", (p) => (p.peripherals || []).filter((x) => /CRYPTO|TRNG|SDIO|QSPI|OSPI|FSMC|SDRAM/.test(x)).join(", ") || "—"],
+        [isZh ? "模拟外设" : "Analog", (p) => (p.analog || []).join(", ") || "—"],
+        [isZh ? "封装" : "Package", (p) => p.package || "—"],
+        [isZh ? "供电电压" : "Supply Voltage", (p) => p.voltage || "—"],
       ];
 
       $("compareModalBody").innerHTML = `

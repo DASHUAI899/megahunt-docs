@@ -8,6 +8,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH242x",
       series: "MH242x Series",
+      role: { zh: "旗舰高性能", en: "Flagship" },
       branch: "main",
       specs: ["Cortex-M4F", "240 MHz", "1MB Flash"],
       githubRepo: "megahunt-mh242x-mcu-documentation",
@@ -30,6 +31,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH22xx",
       series: "MH22xx Series",
+      role: { zh: "自研 DSP 通用", en: "DSP General" },
       branch: "master",
       specs: ["Cortex-M3", "216 MHz", "DSP Core"],
       githubRepo: "megahunt-mh22xx-mcu-documentation",
@@ -52,6 +54,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH21xx",
       series: "MH21xx Series",
+      role: { zh: "主流安全 M3", en: "Mainstream M3" },
       branch: "main",
       specs: ["Cortex-M3", "216 MHz", "Up to 1MB Flash"],
       githubRepo: "megahunt-mh21xx-mcu-documentation",
@@ -73,6 +76,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030A",
       series: "MH2030A Series",
+      role: { zh: "大存储 M0", en: "Large-Flash M0" },
       branch: "master",
       specs: ["Cortex-M0", "72 MHz", "Up to 384K Flash"],
       githubRepo: "megahunt-mh2030-a-mcu-documentation",
@@ -94,6 +98,7 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030B",
       series: "MH2030B Series",
+      role: { zh: "超小封装 M0", en: "Ultra-Compact M0" },
       branch: "master",
       specs: ["Cortex-M0", "72 MHz", "TZWS Flash-Lite®"],
       githubRepo: "megahunt-mh2030-b-mcu-documentation",
