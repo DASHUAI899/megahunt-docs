@@ -1660,6 +1660,9 @@
       "摄像头": "dcmi",
       "1mb": "1024k",
       "1m": "1024k",
+      "定时器": "timer",
+      "32位定时器": "32bit",
+      "高级定时器": "adv",
     };
 
     function parseSearchTokens(raw) {
@@ -1695,6 +1698,10 @@
       if (p.crypto) extras.push("crypto");
       if (p.adc) extras.push("adc", p.adc);
       if (p.dac) extras.push("dac", p.dac);
+      if ((p.timers || []).length > 0) {
+        extras.push("tim", "timer", "pwm");
+        if (p.timers.some((x) => /^32b/i.test(x))) extras.push("32bit", "32-bit");
+      }
       if (p.voltage) {
         extras.push(p.voltage);
         if (p.voltage.includes("1.8")) extras.push("1.8v");
