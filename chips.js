@@ -10,13 +10,13 @@ window.MEGAHUNT_CONFIG = {
       series: "MH242x Series",
       role: { zh: "旗舰高性能", en: "Flagship" },
       branch: "main",
-      specs: ["Cortex-M4F", "240 MHz", "1MB Flash"],
+      specs: ["Cortex-M4F", "240 MHz", { zh: "强模拟前端", en: "Rich Analog" }],
       githubRepo: "megahunt-mh242x-mcu-documentation",
       giteeRepo: "megahunt-mh242x-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "旗舰高性能系列。强模拟（3×5.33Msps ADC、2×DAC、4×PGA 运放、4×比较器），集成双 CAN-FD、以太网、USB OTG HS/FS、OSPI/LCD 与硬件加密，覆盖工控、电机电源、HMI 及智能终端。",
-        en: "Flagship MCU with strong analog (3× 5.33Msps ADC, 2× DAC, 4× PGA OPA, 4× COMP), dual CAN-FD, Ethernet, USB OTG HS/FS, OSPI/LCD & crypto for industrial, motor/power & HMI.",
+        zh: "配备 3×5.33Msps ADC、2×DAC、4×PGA 运放与 4×比较器等强模拟前端，集成双 CAN-FD、以太网、USB OTG HS/FS 及 OSPI/LCD，面向高端工控、电机电源与 HMI 交互。",
+        en: "Rich analog front-end (3× 5.33Msps ADC, 2× DAC, 4× PGA OPA, 4× COMP) with dual CAN-FD, Ethernet, USB OTG HS/FS & OSPI/LCD for high-end industrial, motor/power & HMI.",
       },
       tags: ["Datasheet", "Reference Manual", "Pinout", "HDK & SDK"],
       quickLinks: [
@@ -31,16 +31,16 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH240x",
       series: "MH240x Series",
-      role: { zh: "USB HS · 自研通用 PLIO", en: "USB HS · Proprietary PLIO" },
+      role: { zh: "高性能通用 · PLIO", en: "Performance · PLIO" },
       comingSoon: true,
       branch: "main",
-      specs: ["Cortex-M4F", "216 MHz", "1MB Flash"],
+      specs: ["Cortex-M4F", "216 MHz", "USB HS · PLIO"],
       githubRepo: "",
       giteeRepo: "",
       badge: { zh: "即将发布 敬请期待", en: "Coming Soon · Stay Tuned" },
       summary: {
-        zh: "高性能通用 M4。内置 USB HS PHY（MH2405）与免晶体 USB FS，标配双 PLIO、双 CAN-FD、OSPI/DCMI、3×ADC/2×DAC 及加密/PCROP，适配高速传输、工控、物联网、安全终端与便携仪表。",
-        en: "High-performance M4 with built-in USB HS PHY (MH2405), crystal-less USB FS, dual PLIO, dual CAN-FD, OSPI/DCMI, 3× ADC/2× DAC & crypto/PCROP for USB, industrial & IoT.",
+        zh: "集成内置 USB HS PHY（MH2405）与免晶体 USB FS，标配双路可编程 PLIO、双 CAN-FD、OSPI/DCMI、3×ADC/2×DAC 及 PCROP 加密，适用于高速传输、工业总线与多协议控制。",
+        en: "Integrates built-in USB HS PHY (MH2405), crystal-less USB FS, dual programmable PLIO, dual CAN-FD, OSPI/DCMI, 3× ADC/2× DAC & PCROP crypto for high-speed USB & multi-protocol control.",
       },
       tags: ["USB HS PHY", "PLIO", "CAN-FD", "MH2403", "MH2405"],
       quickLinks: [
@@ -55,15 +55,15 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH22xx",
       series: "MH22xx Series",
-      role: { zh: "自研 DSP 通用", en: "DSP General" },
+      role: { zh: "高算力通用", en: "High-Compute" },
       branch: "master",
       specs: ["Cortex-M3", "216 MHz", "DSP Core"],
       githubRepo: "megahunt-mh22xx-mcu-documentation",
       giteeRepo: "megahunt-mh22xx-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "高算力通用系列。内置 FPU 与自研 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适配工控、物联网、安全终端与便携仪表。",
-        en: "High-compute series with FPU & DSP Core, crystal-less USB+CAN, PCROP/crypto & 10 Wakeup pins (0.8µA Standby), ideal for industrial, IoT, security & portable devices.",
+        zh: "内置 FPU 与自研浮点 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适用于物联网终端、加密设备与便携仪表。",
+        en: "Built-in FPU & proprietary DSP Core, crystal-less USB concurrent with CAN, PCROP/crypto & 10 Wakeup pins (0.8µA Standby) for IoT terminals, security & portable meters.",
       },
       tags: ["Datasheet", "Reference Manual", "Pinout", "HDK & SDK"],
       quickLinks: [
@@ -78,15 +78,15 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH21xx",
       series: "MH21xx Series",
-      role: { zh: "主流安全 M3", en: "Mainstream M3" },
+      role: { zh: "主流安全", en: "Mainstream Security" },
       branch: "main",
-      specs: ["Cortex-M3", "216 MHz", "Up to 1MB Flash"],
+      specs: ["Cortex-M3", "216 MHz", "SM1/3/4/7"],
       githubRepo: "megahunt-mh21xx-mcu-documentation",
       giteeRepo: "megahunt-mh21xx-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，适配工控与智能终端。",
-        en: "Mainstream M3 up to 1MB Flash & 96K SRAM with SM1–SM7/AES crypto, TRNG, 3× ADC/2× DAC, FSMC/LCD, CAN, USB, SDIO & ETH for industrial & smart devices.",
+        zh: "最高 96K 零等待 SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，提供 FSMC/并口 LCD、CAN、USB、SDIO 与以太网接口，适用于工业控制、金融安全与智能终端。",
+        en: "Up to 96K zero-wait SRAM with SM1–SM7/AES hardware crypto, TRNG, 3× ADC/2× DAC, FSMC/LCD, CAN, USB, SDIO & Ethernet for industrial control, payment security & smart terminals.",
       },
       tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
       quickLinks: [
@@ -100,15 +100,15 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030A",
       series: "MH2030A Series",
-      role: { zh: "大存储 M0", en: "Large-Flash M0" },
+      role: { zh: "大存储通用", en: "Large-Memory" },
       branch: "master",
       specs: ["Cortex-M0", "72 MHz", "Up to 384K Flash"],
       githubRepo: "megahunt-mh2030-a-mcu-documentation",
       giteeRepo: "megahunt-mh2030-a-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。",
-        en: "Large-memory M0 up to 384K Flash & 32K parity SRAM with HW DIV/SQRT, 3× OPA, 2× COMP, 2Msps ADC & 6× USART, suited for appliances, industrial sensing & multi-UART hubs.",
+        zh: "配备 32K 奇偶校验 SRAM 与硬件除/开方单元，集成 3×运放、2×比较器、2Msps ADC 及 6×USART，支持 1.8~3.6V 供电，适用于智能家电、工业传感与多串口通信。",
+        en: "Features 32K parity SRAM & HW DIV/SQRT, 3× OPA, 2× COMP, 2Msps ADC & 6× USART at 1.8–3.6V supply for smart appliances, industrial sensing & multi-UART hubs.",
       },
       tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
       quickLinks: [
@@ -122,15 +122,15 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH2030B",
       series: "MH2030B Series",
-      role: { zh: "超小封装 M0", en: "Ultra-Compact M0" },
+      role: { zh: "超紧凑低功耗", en: "Ultra-Compact" },
       branch: "master",
       specs: ["Cortex-M0", "72 MHz", "TZWS Flash-Lite®"],
       githubRepo: "megahunt-mh2030-b-mcu-documentation",
       giteeRepo: "megahunt-mh2030-b-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "超紧凑高效 M0。搭载自研 TZWS Flash-Lite®（72MHz 零等待），主打 QFN20(3×3)/QFN32(4×4)、1.3µA 待机/5 路唤醒及 5V 耐压 I/O，适配传感模块、便携低功耗与紧凑控制板。",
-        en: "Ultra-compact M0 with TZWS Flash-Lite® (zero-wait 72MHz), QFN20(3×3)/QFN32(4×4), 1.3µA Standby/5 Wakeup & 5V I/O, built for sensor modules, battery & compact control.",
+        zh: "依托自研 TZWS Flash-Lite® 实现 72MHz 零等待执行，主打 QFN20(3×3)/QFN32(4×4) 紧凑封装，支持 1.3µA 待机、5 路唤醒及 5V 耐压 I/O，适用于传感模块与便携低功耗控制。",
+        en: "Zero-wait 72MHz execution via proprietary TZWS Flash-Lite® in compact QFN20(3×3)/QFN32(4×4), with 1.3µA Standby, 5 Wakeup pins & 5V-tolerant I/O for sensors & battery devices.",
       },
       tags: ["Datasheet", "Reference Manual", "HDK", "SDK"],
       quickLinks: [

@@ -504,6 +504,205 @@
       background: #f59e0b;
     }
 
+    .chip-series-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .chip-series-btn:hover {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* PLIO 核心技术亮点通栏 (方案 B) */
+    .plio-banner {
+      margin-top: 24px;
+      padding: 24px 28px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.78) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      box-shadow: 0 8px 28px -12px rgba(37, 99, 235, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .plio-banner:hover {
+      border-color: rgba(37, 99, 235, 0.36);
+      box-shadow: 0 14px 36px -14px rgba(37, 99, 235, 0.2);
+    }
+
+    .plio-banner-main {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .plio-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.09);
+      padding: 2px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .plio-banner-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .plio-banner-slogan {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+
+    .plio-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .plio-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .plio-banner-cta {
+      flex-shrink: 0;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .plio-banner-cta:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 780px) {
+      .plio-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px 18px;
+        gap: 16px;
+      }
+      .plio-banner-cta {
+        width: 100%;
+      }
+    }
+
+    /* PLIO 详情弹窗 (方案 A) */
+    .plio-modal-box {
+      max-width: 760px;
+      padding: 30px 34px 28px;
+    }
+
+    .plio-slogan-box {
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(6, 182, 212, 0.06));
+      border: 1px solid rgba(37, 99, 235, 0.18);
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .plio-feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .plio-modal-box {
+        padding: 22px 18px;
+      }
+      .plio-feat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plio-feat-card {
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .plio-feat-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .plio-feat-card p {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .plio-apps-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .plio-modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -1298,12 +1497,12 @@
     </section>
 
     <section id="chipGrid" class="chip-grid">
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH242x</div><div class="chip-series">旗舰高性能</div></div><p class="chip-summary">旗舰高性能系列。强模拟（3×5.33Msps ADC、2×DAC、4×PGA 运放、4×比较器），集成双 CAN-FD、以太网、USB OTG HS/FS、OSPI/LCD 与硬件加密，覆盖工控、电机电源、HMI 及智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/SDK_RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH240x</div><div class="chip-series">USB HS · 自研通用 PLIO</div></div><p class="chip-summary">高性能通用 M4。内置 USB HS PHY（MH2405）与免晶体 USB FS，标配双 PLIO、双 CAN-FD、OSPI/DCMI、3×ADC/2×DAC 及加密/PCROP，适配高速传输、工控、物联网、安全终端与便携仪表。</p></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH22xx</div><div class="chip-series">自研 DSP 通用</div></div><p class="chip-summary">高算力通用系列。内置 FPU 与自研 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适配工控、物联网、安全终端与便携仪表。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH21xx</div><div class="chip-series">主流安全 M3</div></div><p class="chip-summary">主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，适配工控与智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030A</div><div class="chip-series">大存储 M0</div></div><p class="chip-summary">大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
-      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030B</div><div class="chip-series">超小封装 M0</div></div><p class="chip-summary">超紧凑高效 M0。搭载自研 TZWS Flash-Lite®（72MHz 零等待），主打 QFN20(3×3)/QFN32(4×4)、1.3µA 待机/5 路唤醒及 5V 耐压 I/O，适配传感模块、便携低功耗与紧凑控制板。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH242x</div><div class="chip-series">旗舰高性能</div></div><p class="chip-summary">配备 3×5.33Msps ADC、2×DAC、4×PGA 运放与 4×比较器等强模拟前端，集成双 CAN-FD、以太网、USB OTG HS/FS 及 OSPI/LCD，面向高端工控、电机电源与 HMI 交互。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/SDK_RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH240x</div><div class="chip-series">高性能通用 · PLIO</div></div><p class="chip-summary">集成内置 USB HS PHY（MH2405）与免晶体 USB FS，标配双路可编程 PLIO、双 CAN-FD、OSPI/DCMI、3×ADC/2×DAC 及 PCROP 加密，适用于高速传输、工业总线与多协议控制。</p></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH22xx</div><div class="chip-series">高算力通用</div></div><p class="chip-summary">内置 FPU 与自研浮点 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适用于物联网终端、加密设备与便携仪表。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH21xx</div><div class="chip-series">主流安全</div></div><p class="chip-summary">最高 96K 零等待 SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，提供 FSMC/并口 LCD、CAN、USB、SDIO 与以太网接口，适用于工业控制、金融安全与智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030A</div><div class="chip-series">大存储通用</div></div><p class="chip-summary">配备 32K 奇偶校验 SRAM 与硬件除/开方单元，集成 3×运放、2×比较器、2Msps ADC 及 6×USART，支持 1.8~3.6V 供电，适用于智能家电、工业传感与多串口通信。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030B</div><div class="chip-series">超紧凑低功耗</div></div><p class="chip-summary">依托自研 TZWS Flash-Lite® 实现 72MHz 零等待执行，主打 QFN20(3×3)/QFN32(4×4) 紧凑封装，支持 1.3µA 待机、5 路唤醒及 5V 耐压 I/O，适用于传感模块与便携低功耗控制。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
     </section>
 
     <!-- 交互式芯片选型对比表 -->
@@ -1459,6 +1658,40 @@
     </div>
   </div>
 
+  <!-- PLIO 技术特性详情弹窗 (方案 A) -->
+  <div id="plioModal" class="modal-backdrop hidden">
+    <div class="modal-box plio-modal-box">
+      <div class="modal-head">
+        <h2 id="plioModalTitle">PLIO 可编程逻辑输入输出接口</h2>
+        <button id="plioModalClose" class="modal-close">关闭</button>
+      </div>
+      <div class="plio-slogan-box" id="plioModalSlogan">“让外设不再受限于芯片定义，让硬件接口由开发者自由创造。”</div>
+      <div class="plio-feat-grid">
+        <div class="plio-feat-card">
+          <h3 id="plioFeat1Title">指令级可编程硬件时序</h3>
+          <p id="plioFeat1Desc">集成于 MCU 内部的可编程硬件外设，开发者可通过编写专用指令，自主定义引脚输入输出行为、数据采样方式及通信时序，突破传统 MCU 固定外设在接口类型、数量和时序方面的限制。</p>
+        </div>
+        <div class="plio-feat-card">
+          <h3 id="plioFeat2Title">DMA / 中断硬件协同，释放 CPU</h3>
+          <p id="plioFeat2Desc">支持与 DMA、中断等硬件资源协同工作，可独立执行数据收发、波形生成及协议处理任务，有效降低 CPU 负载，显著提高系统实时性与并行处理能力。</p>
+        </div>
+      </div>
+      <div class="plio-apps-title" id="plioAppsTitle">典型扩展接口与应用场景</div>
+      <div class="plio-tag-row" id="plioModalTags">
+        <span class="plio-tag">SPI / I²C / USART / QSPI</span>
+        <span class="plio-tag">多通道并行通信</span>
+        <span class="plio-tag">RGB 显示驱动</span>
+        <span class="plio-tag">电机编码器采集</span>
+        <span class="plio-tag">红外通信</span>
+        <span class="plio-tag">非标准私有协议</span>
+      </div>
+      <div class="plio-modal-foot">
+        <span style="font-size:0.82rem;color:var(--text-secondary);" id="plioModalNote">以软件配置构建专用硬件接口 · 搭载于 MH240x 系列（标配双路 PLIO）</span>
+        <button id="plioInquiryBtn" class="plio-banner-cta" type="button">咨询 PLIO / 申请 MH240x 资料 ↗</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 技术问答弹窗 (方案 B: GitHub Discussions & Issues) -->
   <div id="supportModal" class="modal-backdrop hidden">
     <div class="modal-box qa-modal-box">
@@ -1596,6 +1829,19 @@
         cardComingSoon: "即将发布 敬请期待",
         cardSoonTag: "整理中",
         requestEarlyDocs: "申请早期资料 / 咨询 ↗",
+        plioEyebrow: "自研核心外设 · MH240x 标配双路",
+        plioBannerTitle: "PLIO 可编程逻辑输入输出接口（Programmable Logic I/O）",
+        plioBannerSlogan: "“让外设不再受限于芯片定义，让硬件接口由开发者自由创造。”",
+        plioBannerBtn: "了解 PLIO 详情 →",
+        plioModalTitle: "PLIO 可编程逻辑输入输出接口",
+        plioFeat1Title: "指令级可编程硬件时序",
+        plioFeat1Desc: "集成于 MCU 内部的可编程硬件外设，开发者可通过编写专用指令，自主定义引脚输入输出行为、数据采样方式及通信时序，突破传统 MCU 固定外设在接口类型、数量和时序方面的限制。",
+        plioFeat2Title: "DMA / 中断硬件协同，释放 CPU",
+        plioFeat2Desc: "支持与 DMA、中断等硬件资源协同工作，可独立执行数据收发、波形生成及协议处理任务，有效降低 CPU 负载，显著提高系统实时性与并行处理能力。",
+        plioAppsTitle: "典型扩展接口与应用场景",
+        plioTags: ["SPI / I²C / USART / QSPI", "多通道并行通信", "RGB 显示驱动", "电机编码器采集", "红外通信", "非标准私有协议"],
+        plioModalNote: "以软件配置构建专用硬件接口 · 搭载于 MH240x 系列（标配双路 PLIO）",
+        plioInquiryBtn: "咨询 PLIO / 申请 MH240x 资料 ↗",
         dsShort: "手册 ↗",
         repoShort: "仓库 ↗",
         compareBtn: (n) => `并排对比 (${n})`,
@@ -1666,6 +1912,19 @@
         cardComingSoon: "Coming Soon · Stay Tuned",
         cardSoonTag: "Soon",
         requestEarlyDocs: "Request Early Docs ↗",
+        plioEyebrow: "PROPRIETARY PERIPHERAL · DUAL ON MH240x",
+        plioBannerTitle: "PLIO — Programmable Logic I/O Interface",
+        plioBannerSlogan: "“Free peripherals from fixed silicon definitions—let developers freely create hardware interfaces.”",
+        plioBannerBtn: "Explore PLIO →",
+        plioModalTitle: "PLIO — Programmable Logic I/O",
+        plioFeat1Title: "Instruction-Level Programmable Timing",
+        plioFeat1Desc: "An integrated programmable hardware peripheral inside the MCU. Developers write custom instructions to define pin I/O behavior, sampling, and communication timing—breaking the limits of fixed peripheral types and counts.",
+        plioFeat2Title: "DMA & Interrupt Co-Processing",
+        plioFeat2Desc: "Works seamlessly with DMA and interrupts to independently execute data transfer, waveform generation, and protocol handling—dramatically reducing CPU load while boosting real-time parallel performance.",
+        plioAppsTitle: "Supported Interfaces & Applications",
+        plioTags: ["SPI / I²C / USART / QSPI", "Multi-Channel Parallel I/O", "RGB Display Driving", "Motor Encoder Capture", "IR Communication", "Custom Proprietary Protocols"],
+        plioModalNote: "Build custom hardware interfaces via software · Dual PLIO standard on MH240x",
+        plioInquiryBtn: "Ask about PLIO / Request MH240x Docs ↗",
         dsShort: "DS ↗",
         repoShort: "Repo ↗",
         compareBtn: (n) => `Compare (${n})`,
@@ -1913,10 +2172,13 @@
         (p) => String(p.series || "").toUpperCase() === String(chip.id || "").toUpperCase()
       );
       const partHay = seriesParts.map((p) => buildPartSearchText(p)).join(" ");
+      const specText = (chip.specs || [])
+        .map((s) => (typeof s === "string" ? s : `${s.zh || ""} ${s.en || ""}`))
+        .join(" ");
       chip._searchText = [
         chip.id,
         chip.series,
-        ...(chip.specs || []),
+        specText,
         chip.summary?.zh,
         chip.summary?.en,
         ...(chip.tags || []),
@@ -2008,6 +2270,18 @@
       $("qaGiteeDesc").textContent = t.qaGiteeDesc;
       $("qaBrowseLink").textContent = t.qaBrowse;
       $("qaLoginHint").textContent = t.qaLoginHint;
+      $("plioModalTitle").textContent = t.plioModalTitle;
+      $("plioModalClose").textContent = t.close;
+      $("plioModalSlogan").textContent = t.plioBannerSlogan;
+      $("plioFeat1Title").textContent = t.plioFeat1Title;
+      $("plioFeat1Desc").textContent = t.plioFeat1Desc;
+      $("plioFeat2Title").textContent = t.plioFeat2Title;
+      $("plioFeat2Desc").textContent = t.plioFeat2Desc;
+      $("plioAppsTitle").textContent = t.plioAppsTitle;
+      $("plioModalNote").textContent = t.plioModalNote;
+      $("plioInquiryBtn").textContent = t.plioInquiryBtn;
+      const tagsHtml = (t.plioTags || []).map((x) => `<span class="plio-tag">${escapeHtml(x)}</span>`).join("");
+      $("plioModalTags").innerHTML = tagsHtml;
       const genBtn = document.querySelector('#supportChipPills [data-qa-chip="General"]');
       if (genBtn) genBtn.textContent = t.qaGeneral;
       updateSupportLinks();
@@ -2129,14 +2403,19 @@
                    data-track-platform="${escapeHtml(secondaryPlatform)}">${escapeHtml(secondaryLabel)}</a>
               `;
 
+          const roleLabel = chip.role?.[state.lang] || chip.series;
+          const roleHtml = chip.id === "MH240x"
+            ? `<button class="chip-series-btn" type="button" data-open-plio="1" title="${escapeHtml(t.plioBannerTitle)}">${escapeHtml(roleLabel)} ⓘ</button>`
+            : `<div class="chip-series">${escapeHtml(roleLabel)}</div>`;
+
           return `
             <article class="chip-card">
               <div class="chip-head">
                 <div class="chip-title">${escapeHtml(chip.id)}</div>
-                <div class="chip-series">${escapeHtml(chip.role?.[state.lang] || chip.series)}</div>
+                ${roleHtml}
               </div>
               <div class="spec-line">
-                ${(chip.specs || []).map((s) => `<span class="spec-chip">${escapeHtml(s)}</span>`).join("")}
+                ${(chip.specs || []).map((s) => `<span class="spec-chip">${escapeHtml(typeof s === "string" ? s : (s[state.lang] || s.en || s.zh || ""))}</span>`).join("")}
                 ${specRightHtml}
               </div>
               <p class="chip-summary">${escapeHtml(chip.summary?.[state.lang] || "")}</p>
@@ -2165,6 +2444,10 @@
           trackEvent("view-switch", { view: "selection", series: state.selSeries });
           render();
         });
+      });
+
+      grid.querySelectorAll("[data-open-plio]").forEach((btn) => {
+        btn.addEventListener("click", () => openPlioModal("card-badge"));
       });
 
       grid.querySelectorAll("[data-soon-inquiry]").forEach((btn) => {
@@ -2595,6 +2878,26 @@
     $("compareModalClose").addEventListener("click", () => $("compareModal").classList.add("hidden"));
     $("compareModal").addEventListener("click", (e) => {
       if (e.target === $("compareModal")) $("compareModal").classList.add("hidden");
+    });
+
+    function openPlioModal(source) {
+      $("plioModal").classList.remove("hidden");
+      trackEvent("plio-open", { source: source || "card-badge", lang: state.lang });
+    }
+
+    $("plioModalClose").addEventListener("click", () => $("plioModal").classList.add("hidden"));
+    $("plioModal").addEventListener("click", (e) => {
+      if (e.target === $("plioModal")) $("plioModal").classList.add("hidden");
+    });
+    $("plioInquiryBtn").addEventListener("click", () => {
+      $("plioModal").classList.add("hidden");
+      state.qaChip = "MH240x";
+      document.querySelectorAll("#supportChipPills [data-qa-chip]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.qaChip === state.qaChip);
+      });
+      updateSupportLinks();
+      $("supportModal").classList.remove("hidden");
+      trackEvent("support-open", { chip: "MH240x", source: "plio-modal" });
     });
 
     function updateSupportLinks() {
