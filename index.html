@@ -474,6 +474,36 @@
       transform: translate(2px, -2px);
     }
 
+    .quick-link.is-soon {
+      background: rgba(248, 250, 252, 0.7);
+      border: 1px dashed #e2e8f0;
+      color: var(--muted);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .soon-pill {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .soon-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -1227,7 +1257,7 @@
         <div class="view-tabs-inner">
           <button class="view-tab-btn active" data-view="docs">
             <span id="tabDocsLabel">资料导航</span>
-            <span class="view-tab-count" id="tabDocsCount">5</span>
+            <span class="view-tab-count" id="tabDocsCount">6</span>
           </button>
           <button class="view-tab-btn" data-view="selection">
             <span id="tabSelLabel">芯片选型表</span>
@@ -1269,6 +1299,7 @@
 
     <section id="chipGrid" class="chip-grid">
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH242x</div><div class="chip-series">旗舰高性能</div></div><p class="chip-summary">旗舰高性能系列。强模拟（3×5.33Msps ADC、2×DAC、4×PGA 运放、4×比较器），集成双 CAN-FD、以太网、USB OTG HS/FS、OSPI/LCD 与硬件加密，覆盖工控、电机电源、HMI 及智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/SDK_RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh242x-mcu-documentation/tree/main/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
+      <article class="chip-card"><div class="chip-head"><div class="chip-title">MH240x</div><div class="chip-series">USB HS · 自研通用 PLIO</div></div><p class="chip-summary">高性能通用 M4。内置 USB HS PHY（MH2405）与免晶体 USB FS，标配双 PLIO、双 CAN-FD、OSPI/DCMI、3×ADC/2×DAC 及加密/PCROP，适配高速传输、工控、物联网、安全终端与便携仪表。</p></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH22xx</div><div class="chip-series">自研 DSP 通用</div></div><p class="chip-summary">高算力通用系列。内置 FPU 与自研 DSP Core，支持 USB 免晶体与 CAN 并发、PCROP/硬件加密及 10 路 Wakeup（0.8µA 待机），适配工控、物联网、安全终端与便携仪表。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh22xx-mcu-documentation/tree/master/Pin%20Selection%20Tool"><span>引脚分配工具</span><span class="arrow">↗</span></a></div></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH21xx</div><div class="chip-series">主流安全 M3</div></div><p class="chip-summary">主流通用 M3 系列。最高 1MB Flash 与 96K SRAM，集成国密/AES 硬件加密、TRNG、3×ADC/2×DAC，支持 FSMC/LCD、CAN、USB、SDIO 与以太网，适配工控与智能终端。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh21xx-mcu-documentation/tree/main/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030A</div><div class="chip-series">大存储 M0</div></div><p class="chip-summary">大存储增强型 M0。最高 384K Flash、32K 校验 SRAM 及硬件除/开方，集成 3×运放、2×比较器、2Msps ADC 与 6×USART，适配智能家电、工业传感、多串口通信及消费电子。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-a-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
@@ -1442,6 +1473,7 @@
       <div class="sel-pills" id="supportChipPills">
         <button class="pill-btn active" data-qa-chip="General">通用</button>
         <button class="pill-btn" data-qa-chip="MH242x">MH242x</button>
+        <button class="pill-btn" data-qa-chip="MH240x">MH240x</button>
         <button class="pill-btn" data-qa-chip="MH22xx">MH22xx</button>
         <button class="pill-btn" data-qa-chip="MH21xx">MH21xx</button>
         <button class="pill-btn" data-qa-chip="MH2030A">MH2030A</button>
@@ -1536,8 +1568,8 @@
 
   <div id="copyToast" class="copy-toast"></div>
 
-  <script src="./chips.js?v=20261219"></script>
-  <script src="./selection.js?v=20261219"></script>
+  <script src="./chips.js?v=20261223"></script>
+  <script src="./selection.js?v=20261223"></script>
   <script>
     const I18N = {
       zh: {
@@ -1561,6 +1593,9 @@
         selSummary: (n) => `匹配 ${n} 款料号`,
         noPart: "未找到符合筛选条件的料号，请尝试调整关键词或外设条件。",
         comingSoon: "申请资料 ↗",
+        cardComingSoon: "即将发布 敬请期待",
+        cardSoonTag: "整理中",
+        requestEarlyDocs: "申请早期资料 / 咨询 ↗",
         dsShort: "手册 ↗",
         repoShort: "仓库 ↗",
         compareBtn: (n) => `并排对比 (${n})`,
@@ -1628,6 +1663,9 @@
         selSummary: (n) => `${n} parts matched`,
         noPart: "No parts match your filter criteria.",
         comingSoon: "Request Docs ↗",
+        cardComingSoon: "Coming Soon · Stay Tuned",
+        cardSoonTag: "Soon",
+        requestEarlyDocs: "Request Early Docs ↗",
         dsShort: "DS ↗",
         repoShort: "Repo ↗",
         compareBtn: (n) => `Compare (${n})`,
@@ -1753,6 +1791,7 @@
 
     const SERIES_ARCH_KEYWORDS = {
       MH242X: "cortex-m4f m4f fpu pga pcrop wakeup 唤醒 免晶体 旗舰 高性能 工控 电机 电源 hmi 智能终端 industrial motor power",
+      MH240X: "mh2403 mh2405 cortex-m4f m4f fpu plio dspio 自研通用plio usbhs usb-hs-phy 免晶体 can-fd ospi dcmi fsmc sdio pcrop wakeup 唤醒 高性能通用 高速传输 工控 物联网 安全终端 便携仪表",
       MH22XX: "fpu dsp dspcore 自研dsp 免晶体 usb免晶体 pcrop wakeup 唤醒 低功耗 0.8ua 工控 物联网 安全终端 便携仪表 industrial iot security portable",
       MH21XX: "sm1 sm3 sm4 sm7 国密 硬件加密 主流通用 工控 智能终端 mainstream industrial smart",
       MH2030A: "divsqrt 硬件除 开方 校验sram parity 大存储 智能家电 工业传感 多串口 消费电子 appliances sensing",
@@ -2045,8 +2084,17 @@
           const primaryLabel = primaryPlatform === "github" ? t.openGithub : t.openGitee;
           const secondaryLabel = secondaryPlatform === "github" ? t.openGithub : t.openGitee;
 
+          const isSoon = Boolean(chip.comingSoon);
           const quickHtml = (chip.quickLinks || [])
             .map((ql) => {
+              if (isSoon) {
+                return `
+                  <div class="quick-link is-soon">
+                    <span>${escapeHtml(ql.label[state.lang] || ql.label.en)}</span>
+                    <span style="font-size:0.72rem;opacity:0.75;">${escapeHtml(t.cardSoonTag)}</span>
+                  </div>
+                `;
+              }
               const url = buildRepoUrl(chip, primaryPlatform, ql.path);
               return `
                 <a class="quick-link" href="${escapeHtml(url)}" target="_blank" rel="noopener"
@@ -2060,19 +2108,13 @@
             })
             .join("");
 
-          return `
-            <article class="chip-card">
-              <div class="chip-head">
-                <div class="chip-title">${escapeHtml(chip.id)}</div>
-                <div class="chip-series">${escapeHtml(chip.role?.[state.lang] || chip.series)}</div>
-              </div>
-              <div class="spec-line">
-                ${(chip.specs || []).map((s) => `<span class="spec-chip">${escapeHtml(s)}</span>`).join("")}
-                <button class="card-spec-link" data-jump-series="${escapeHtml(chip.id)}">${escapeHtml(t.viewSpecs)}</button>
-              </div>
-              <p class="chip-summary">${escapeHtml(chip.summary?.[state.lang] || "")}</p>
-              <div class="quick-grid">${quickHtml}</div>
-              <div class="card-actions">
+          const specRightHtml = isSoon
+            ? `<span class="soon-pill">${escapeHtml(t.cardComingSoon)}</span>`
+            : `<button class="card-spec-link" data-jump-series="${escapeHtml(chip.id)}">${escapeHtml(t.viewSpecs)}</button>`;
+
+          const actionsHtml = isSoon
+            ? `<button class="action-btn action-secondary" style="grid-column:1 / -1;cursor:pointer;" data-soon-inquiry="${escapeHtml(chip.id)}">${escapeHtml(t.requestEarlyDocs)}</button>`
+            : `
                 <a class="action-btn action-primary"
                    href="${escapeHtml(buildRepoUrl(chip, primaryPlatform))}"
                    target="_blank" rel="noopener"
@@ -2085,7 +2127,21 @@
                    data-track-chip="${escapeHtml(chip.id)}"
                    data-track-resource="repo-alt"
                    data-track-platform="${escapeHtml(secondaryPlatform)}">${escapeHtml(secondaryLabel)}</a>
+              `;
+
+          return `
+            <article class="chip-card">
+              <div class="chip-head">
+                <div class="chip-title">${escapeHtml(chip.id)}</div>
+                <div class="chip-series">${escapeHtml(chip.role?.[state.lang] || chip.series)}</div>
               </div>
+              <div class="spec-line">
+                ${(chip.specs || []).map((s) => `<span class="spec-chip">${escapeHtml(s)}</span>`).join("")}
+                ${specRightHtml}
+              </div>
+              <p class="chip-summary">${escapeHtml(chip.summary?.[state.lang] || "")}</p>
+              <div class="quick-grid">${quickHtml}</div>
+              <div class="card-actions">${actionsHtml}</div>
             </article>
           `;
         })
@@ -2108,6 +2164,18 @@
           state.selSeries = btn.dataset.jumpSeries;
           trackEvent("view-switch", { view: "selection", series: state.selSeries });
           render();
+        });
+      });
+
+      grid.querySelectorAll("[data-soon-inquiry]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.qaChip = btn.dataset.soonInquiry || "General";
+          document.querySelectorAll("#supportChipPills [data-qa-chip]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.qaChip === state.qaChip);
+          });
+          updateSupportLinks();
+          $("supportModal").classList.remove("hidden");
+          trackEvent("support-open", { chip: state.qaChip, source: "coming-soon-card" });
         });
       });
     }
@@ -2537,7 +2605,7 @@
       $("qaIssuesLink").href = `${base}/issues/new${prefix ? `?title=${encodedTitle}` : ""}`;
       $("qaBrowseLink").href = `${base}/discussions`;
       const chipObj = chipMap.get(String(state.qaChip || "").toUpperCase());
-      $("qaGiteeLink").href = chipObj
+      $("qaGiteeLink").href = chipObj && chipObj.giteeRepo
         ? `https://gitee.com/${encodeURIComponent(config.giteeUser)}/${encodeURIComponent(chipObj.giteeRepo)}/issues/new`
         : `https://gitee.com/${encodeURIComponent(config.giteeUser)}`;
     }
