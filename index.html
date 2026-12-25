@@ -703,6 +703,233 @@
       border-top: 1px solid #f1f5f9;
     }
 
+    /* 工具与烧录生态页 */
+    .tools-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .tools-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tools-block-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .tools-block-sub {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .vendor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .vendor-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .vendor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vendor-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.92);
+      border-radius: var(--radius);
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vendor-card:hover {
+      background: rgba(255, 255, 255, 0.98);
+      border-color: rgba(37, 99, 235, 0.34);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -14px rgba(37, 99, 235, 0.16);
+    }
+
+    .vendor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vendor-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .vendor-type {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.08);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
+    .vendor-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .vendor-model-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .vendor-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      min-height: 3.2em;
+      flex: 1;
+    }
+
+    .vendor-links {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .vendor-link-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      text-decoration: none;
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vendor-link-btn:hover {
+      border-color: rgba(37, 99, 235, 0.32);
+      background: rgba(239, 246, 255, 0.75);
+      color: var(--accent-blue);
+    }
+
+    .vendor-link-btn.primary {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .vendor-link-btn.primary:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guide-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.92);
+      border-radius: var(--radius);
+      padding: 24px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.06);
+    }
+
+    .guide-steps {
+      list-style: none;
+      counter-reset: step-num;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .guide-steps li {
+      counter-increment: step-num;
+      position: relative;
+      padding-left: 28px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .guide-steps li::before {
+      content: counter(step-num);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--accent-blue);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .guide-tip {
+      font-size: 0.8rem;
+      color: #475569;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 8px 8px 0;
+      padding: 9px 12px;
+      line-height: 1.55;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -1462,6 +1689,10 @@
             <span id="tabSelLabel">芯片选型表</span>
             <span class="view-tab-count" id="tabSelCount">50</span>
           </button>
+          <button class="view-tab-btn" data-view="tools">
+            <span id="tabToolsLabel">工具与烧录</span>
+            <span class="view-tab-count" id="tabToolsCount">8</span>
+          </button>
         </div>
       </nav>
       <div class="topbar-controls">
@@ -1645,6 +1876,9 @@
         </table>
       </div>
     </section>
+
+    <!-- 工具与烧录生态页 -->
+    <section id="toolsSection" class="tools-shell hidden"></section>
   </main>
 
   <!-- 并排对比弹窗 -->
@@ -1835,8 +2069,9 @@
 
   <div id="copyToast" class="copy-toast"></div>
 
-  <script src="./chips.js?v=20261225"></script>
-  <script src="./selection.js?v=20261225"></script>
+  <script src="./chips.js?v=20261225-3"></script>
+  <script src="./selection.js?v=20261225-3"></script>
+  <script src="./tools.js?v=20261225-3"></script>
   <script>
     const I18N = {
       zh: {
@@ -1855,6 +2090,11 @@
         footer: "MEGAHUNT GP MCU Developer Center · 兆讯通用 MCU 开发者中心",
         tabDocs: "资料导航",
         tabSel: "芯片选型表",
+        tabTools: "工具与烧录",
+        toolsVendorTitle: "第三方烧录器 / 下载器生态",
+        toolsVendorSub: "以下主流烧录器厂商均已适配 MEGAHUNT MCU，点击直达官方产品页或软件文档。",
+        toolsGuideTitle: "在线仿真与烧录速查（J-Link / DAP-Link）",
+        toolsGuideSub: "标准 SWD 4 线连接，配合对应系列 DFP Pack 即可在 Keil MDK / IAR 中快速烧录调试。",
         viewSpecs: "查看选型表 →",
         allSeries: "全部系列",
         selSummary: (n) => `匹配 ${n} 款料号`,
@@ -1948,6 +2188,11 @@
         footer: "MEGAHUNT GP MCU Developer Center",
         tabDocs: "Documentation",
         tabSel: "Selection Guide",
+        tabTools: "Tools & Debug",
+        toolsVendorTitle: "3rd-Party Programmer Ecosystem",
+        toolsVendorSub: "Mainstream standalone and production programmers supporting MEGAHUNT MCUs.",
+        toolsGuideTitle: "Debug & Flash Quick Start (J-Link / DAP-Link)",
+        toolsGuideSub: "Standard 4-wire SWD connection with official DFP Packs for Keil MDK / IAR.",
         viewSpecs: "Selection Table →",
         allSeries: "All Series",
         selSummary: (n) => `${n} parts matched`,
@@ -2029,6 +2274,7 @@
 
     const config = window.MEGAHUNT_CONFIG || { githubUser: "DASHUAI899", giteeUser: "POPUPO", chips: [] };
     const selectionData = window.MEGAHUNT_SELECTION || { version: "", parts: [] };
+    const toolsData = window.MEGAHUNT_TOOLS || { vendors: [], debugGuides: [] };
     const chipMap = new Map((config.chips || []).map((c) => [c.id.toUpperCase(), c]));
     const state = {
       lang: (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en",
@@ -2280,8 +2526,10 @@
       $("footerLeft").textContent = t.footer;
       $("tabDocsLabel").textContent = t.tabDocs;
       $("tabSelLabel").textContent = t.tabSel;
+      $("tabToolsLabel").textContent = t.tabTools;
       $("tabDocsCount").textContent = config.chips.length;
       $("tabSelCount").textContent = selectionData.parts.length;
+      $("tabToolsCount").textContent = (toolsData.vendors || []).length;
       $("selTipText").textContent = t.selTip;
       $("thCmp").textContent = t.thCmp;
       $("thPart").textContent = t.thPart;
@@ -2352,7 +2600,7 @@
       updateSupportLinks();
 
       document.querySelector(".container").classList.toggle("wide", state.view === "selection");
-      document.querySelector(".hero").classList.toggle("hidden", state.view === "selection");
+      document.querySelector(".hero").classList.toggle("hidden", state.view !== "docs");
 
       document.querySelectorAll("#langSwitch .seg-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.lang === state.lang);
@@ -2366,9 +2614,14 @@
 
       $("chipGrid").classList.toggle("hidden", state.view !== "docs");
       $("selectionSection").classList.toggle("hidden", state.view !== "selection");
+      $("toolsSection").classList.toggle("hidden", state.view !== "tools");
 
       if (state.view === "selection") {
         renderSelectionTable();
+        return;
+      }
+      if (state.view === "tools") {
+        renderToolsSection();
         return;
       }
 
@@ -2530,6 +2783,91 @@
           updateSupportLinks();
           $("supportModal").classList.remove("hidden");
           trackEvent("support-open", { chip: state.qaChip, source: "coming-soon-card" });
+        });
+      });
+    }
+
+    function renderToolsSection() {
+      const t = I18N[state.lang];
+      const lang = state.lang;
+      const vendorsHtml = (toolsData.vendors || [])
+        .map((v) => {
+          const linksHtml = (v.links || [])
+            .map(
+              (lk) => `
+              <a class="vendor-link-btn ${lk.primary ? "primary" : ""}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener"
+                 data-track-vendor="${escapeHtml(v.id)}" data-track-label="${escapeHtml(lk.label.en || lk.label.zh)}">
+                ${escapeHtml(lk.label[lang] || lk.label.zh)}
+              </a>`
+            )
+            .join("");
+          return `
+            <article class="vendor-card">
+              <div class="vendor-head">
+                <div class="vendor-name">${escapeHtml(v.name[lang] || v.name.zh)}</div>
+                <span class="vendor-type">${escapeHtml(v.type[lang] || v.type.zh)}</span>
+              </div>
+              <p class="vendor-desc">${escapeHtml(v.desc[lang] || v.desc.zh)}</p>
+              <div class="vendor-links">${linksHtml}</div>
+            </article>
+          `;
+        })
+        .join("");
+
+      const guidesHtml = (toolsData.debugGuides || [])
+        .map((g) => {
+          const stepsHtml = (g.steps[lang] || g.steps.zh || [])
+            .map((s) => `<li>${escapeHtml(s)}</li>`)
+            .join("");
+          const linksHtml = (g.links || [])
+            .map(
+              (lk) => `
+              <a class="vendor-link-btn ${lk.primary ? "primary" : ""}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener"
+                 data-track-guide="${escapeHtml(g.id)}">
+                ${escapeHtml(lk.label[lang] || lk.label.zh)}
+              </a>`
+            )
+            .join("");
+          return `
+            <article class="guide-card">
+              <div class="vendor-head">
+                <div class="vendor-name">${escapeHtml(g.title[lang] || g.title.zh)}</div>
+                <span class="vendor-type">${escapeHtml(g.badge[lang] || g.badge.zh)}</span>
+              </div>
+              <ol class="guide-steps">${stepsHtml}</ol>
+              <div class="guide-tip">${escapeHtml(g.tips[lang] || g.tips.zh)}</div>
+              <div class="vendor-links">${linksHtml}</div>
+            </article>
+          `;
+        })
+        .join("");
+
+      const el = $("toolsSection");
+      el.innerHTML = `
+        <div>
+          <div class="tools-block-head">
+            <h2 class="tools-block-title">${escapeHtml(t.toolsVendorTitle)}</h2>
+            <span class="tools-block-sub">${escapeHtml(t.toolsVendorSub)}</span>
+          </div>
+          <div class="vendor-grid">${vendorsHtml}</div>
+        </div>
+        <div>
+          <div class="tools-block-head">
+            <h2 class="tools-block-title">${escapeHtml(t.toolsGuideTitle)}</h2>
+            <span class="tools-block-sub">${escapeHtml(t.toolsGuideSub)}</span>
+          </div>
+          <div class="guide-grid">${guidesHtml}</div>
+        </div>
+      `;
+
+      el.querySelectorAll("[data-track-vendor]").forEach((a) => {
+        a.addEventListener("click", () => {
+          trackEvent("tool-vendor-click", { vendor: a.dataset.trackVendor, label: a.dataset.trackLabel, lang });
+        });
+      });
+      el.querySelectorAll("[data-track-guide]").forEach((a) => {
+        a.addEventListener("click", () => {
+          trackEvent("debug-guide-click", { guide: a.dataset.trackGuide, lang });
         });
       });
     }
