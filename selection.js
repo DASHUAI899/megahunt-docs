@@ -1681,6 +1681,52 @@ window.MEGAHUNT_SELECTION = {
       ]
     },
     {
+      "series": "MH22xx",
+      "family": "MH2272",
+      "partNo": "MH2272RKU6",
+      "core": "Cortex-M3",
+      "freqMHz": 216,
+      "flash": "512K",
+      "flashKB": 512,
+      "sram": "32K",
+      "psram": "",
+      "gpio": "55",
+      "uart": "5",
+      "spi": "3",
+      "i2c": "2",
+      "can": "1",
+      "canType": "CAN",
+      "usb": "Device",
+      "eth": "",
+      "sdio": "1",
+      "crypto": "1",
+      "adc": "3(16ch)",
+      "dac": "2(2ch)",
+      "voltage": "2.0~3.6V",
+      "package": "QFN64(8x8)",
+      "peripherals": [
+        "UART:5",
+        "SPI:3",
+        "I2S:2",
+        "I2C:2",
+        "CAN:1",
+        "USB",
+        "SDIO",
+        "LCD:1(8bit)",
+        "CRYPTO",
+        "TRNG"
+      ],
+      "analog": [
+        "ADC:3(16ch)",
+        "DAC:2(2ch)"
+      ],
+      "timers": [
+        "16b:6",
+        "Adv:2",
+        "Basic:2"
+      ]
+    },
+    {
       "series": "MH242x",
       "family": "MH2425",
       "partNo": "MH2425CGU7",
