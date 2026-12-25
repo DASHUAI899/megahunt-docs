@@ -8,15 +8,15 @@ window.MEGAHUNT_CONFIG = {
     {
       id: "MH242x",
       series: "MH242x Series",
-      role: { zh: "旗舰高性能", en: "Flagship" },
+      role: { zh: "旗舰高性能 · CCM", en: "Flagship · CCM" },
       branch: "main",
       specs: ["Cortex-M4F", "240 MHz", { zh: "强模拟前端", en: "Rich Analog" }],
       githubRepo: "megahunt-mh242x-mcu-documentation",
       giteeRepo: "megahunt-mh242x-mcu-documentation",
       badge: { zh: "全套开发资料", en: "Complete Docs" },
       summary: {
-        zh: "配备 3×5.33Msps ADC、2×DAC、4×PGA 运放与 4×比较器等强模拟前端，集成双 CAN-FD、以太网、USB OTG HS/FS 及 OSPI/LCD，面向高端工控、电机电源与 HMI 交互。",
-        en: "Rich analog front-end (3× 5.33Msps ADC, 2× DAC, 4× PGA OPA, 4× COMP) with dual CAN-FD, Ethernet, USB OTG HS/FS & OSPI/LCD for high-end industrial, motor/power & HMI.",
+        zh: "配备 3×5.33Msps ADC、2×DAC、4×PGA 运放与 4×比较器，支持 64/128K CCM 零等待运行代码，集成双 CAN-FD、以太网、USB OTG HS/FS 及 OSPI/LCD，面向高端工控、电机电源与 HMI。",
+        en: "Strong analog (3× 5.33Msps ADC, 2× DAC, 4× PGA OPA, 4× COMP), 64/128K zero-wait executable CCM, dual CAN-FD, Ethernet, USB OTG HS/FS & OSPI/LCD for industrial, motor & HMI.",
       },
       tags: ["Datasheet", "Reference Manual", "Pinout", "HDK & SDK"],
       quickLinks: [
