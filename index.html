@@ -529,6 +529,230 @@
       transform: translateY(-1px);
     }
 
+    /* 全系 3D 声画宣传片深色影院横幅 (方案 B) */
+    .promo-banner {
+      position: relative;
+      margin-top: 28px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: #060d1c;
+      box-shadow: 0 18px 40px -16px rgba(2, 8, 23, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .promo-banner:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.52);
+      box-shadow: 0 24px 48px -16px rgba(2, 8, 23, 0.58), 0 0 28px rgba(14, 165, 233, 0.18);
+    }
+
+    .promo-banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      opacity: 0.62;
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .promo-banner:hover .promo-banner-bg {
+      transform: scale(1.04);
+    }
+
+    .promo-banner-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(6, 13, 28, 0.96) 0%, rgba(9, 20, 42, 0.88) 54%, rgba(9, 20, 42, 0.42) 100%);
+      pointer-events: none;
+    }
+
+    .promo-banner-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 32px;
+    }
+
+    .promo-banner-copy {
+      max-width: 640px;
+    }
+
+    .promo-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+
+    .promo-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00f0ff;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+
+    .promo-banner-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .promo-banner-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .promo-banner-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .promo-banner-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 28px -6px rgba(14, 165, 233, 0.72);
+    }
+
+    @media (max-width: 720px) {
+      .promo-banner-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px 20px;
+        gap: 18px;
+      }
+
+      .promo-banner-title {
+        font-size: 1.18rem;
+      }
+
+      .promo-banner-cta {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* 站内 3D 宣传片影院弹窗 */
+    .promo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 12px;
+    }
+
+    .promo-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .promo-modal-bar {
+      width: min(94vw, 1280px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #e2e8f0;
+    }
+
+    .promo-modal-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .promo-modal-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .promo-modal-close {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .promo-modal-close:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #ffffff;
+    }
+
+    .promo-modal-frame-wrap {
+      width: min(94vw, 1280px);
+      max-height: 84vh;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #02050e;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 36px rgba(14, 165, 233, 0.18);
+    }
+
+    .promo-modal-frame-wrap:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      border: 0;
+    }
+
+    .promo-modal-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #02050e;
+    }
+
     /* PLIO 核心技术亮点通栏 (方案 B) */
     .plio-banner {
       margin-top: 24px;
@@ -1739,6 +1963,23 @@
       <article class="chip-card"><div class="chip-head"><div class="chip-title">MH2030B</div><div class="chip-series">超紧凑 · TZWS Flash-Lite®</div></div><p class="chip-summary">依托自研 TZWS Flash-Lite® 实现 72MHz 零等待执行，主打 QFN20(3×3)/QFN32(4×4) 紧凑封装，支持 1.3µA 待机、5 路唤醒及 5V 耐压 I/O，适用于传感模块与便携低功耗控制。</p><div class="quick-grid"><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Datasheet"><span>数据手册 (Datasheet)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Reference%20Manual"><span>参考手册 (RM)</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/HDK"><span>HDK 硬件参考</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/SDK%20RELEASE"><span>SDK 开发包</span><span class="arrow">↗</span></a><a class="quick-link" href="https://github.com/DASHUAI899/megahunt-mh2030-b-mcu-documentation/tree/master/Pack"><span>DFP Pack</span><span class="arrow">↗</span></a></div></article>
     </section>
 
+    <!-- 全系 3D 声画宣传片深色影院横幅 -->
+    <section id="promoBanner" class="promo-banner" aria-label="MEGAHUNT 3D Promo Film">
+      <img class="promo-banner-bg" src="./assets/chip-hero.jpg" alt="" loading="lazy" />
+      <div class="promo-banner-scrim"></div>
+      <div class="promo-banner-inner">
+        <div class="promo-banner-copy">
+          <div class="promo-eyebrow">
+            <span class="promo-eyebrow-dot"></span>
+            <span id="promoEyebrowText">3D 声画宣传片</span>
+          </div>
+          <h2 class="promo-banner-title" id="promoTitleText">纵览 MEGAHUNT 全系通用 MCU</h2>
+          <p class="promo-banner-desc" id="promoDescText">从 72MHz 超紧凑 M0 到 240MHz 旗舰 M4F，沉浸式感受全系核心架构、自研外设与开发生态。</p>
+        </div>
+        <button id="promoBannerCta" class="promo-banner-cta" type="button" style="border:0;cursor:pointer;">▶ 立即观看 3D 宣传片</button>
+      </div>
+    </section>
+
     <!-- 交互式芯片选型对比表 -->
     <section id="selectionSection" class="sel-shell hidden">
       <div class="sel-toolbar">
@@ -1892,6 +2133,19 @@
         <button id="compareModalClose" class="modal-close">关闭</button>
       </div>
       <div id="compareModalBody" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 站内 3D 宣传片影院弹窗 -->
+  <div id="promoPlayerModal" class="promo-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle">
+    <div class="promo-modal-bar">
+      <div class="promo-modal-title" id="promoModalTitle">MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片</div>
+      <div class="promo-modal-actions">
+        <button id="promoPlayerClose" class="promo-modal-close" type="button">✕ 关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="promo-modal-frame-wrap">
+      <iframe id="promoPlayerFrame" class="promo-modal-frame" src="about:blank" title="MEGAHUNT 3D Promo Film" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -2066,6 +2320,12 @@
         cardComingSoon: "即将发布 敬请期待",
         cardSoonTag: "整理中",
         requestEarlyDocs: "申请早期资料 / 咨询 ↗",
+        promoEyebrow: "3D 声画宣传片",
+        promoTitle: "纵览 MEGAHUNT 全系通用 MCU",
+        promoDesc: "从 72MHz 超紧凑 M0 到 240MHz 旗舰 M4F，沉浸式感受全系核心架构、自研外设与开发生态。",
+        promoCta: "▶ 立即观看 3D 宣传片",
+        promoModalTitle: "MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片（空格暂停 · Esc 关闭）",
+        promoModalClose: "✕ 关闭 (Esc)",
         dsShort: "手册 ↗",
         repoShort: "仓库 ↗",
         compareBtn: (n) => `并排对比 (${n})`,
@@ -2141,6 +2401,12 @@
         cardComingSoon: "Coming Soon · Stay Tuned",
         cardSoonTag: "Soon",
         requestEarlyDocs: "Request Early Docs ↗",
+        promoEyebrow: "3D AUDIOVISUAL FILM",
+        promoTitle: "Explore the Full MEGAHUNT GP MCU Lineup",
+        promoDesc: "From ultra-compact 72MHz M0 to flagship 240MHz M4F — experience the architecture, proprietary peripherals, and ecosystem in 3D.",
+        promoCta: "▶ Watch 3D Film",
+        promoModalTitle: "MEGAHUNT GP MCU — 3D Audiovisual Film (Space: Pause · Esc: Close)",
+        promoModalClose: "✕ Close (Esc)",
         dsShort: "DS ↗",
         repoShort: "Repo ↗",
         compareBtn: (n) => `Compare (${n})`,
@@ -2489,6 +2755,13 @@
       $("qaGiteeDesc").textContent = t.qaGiteeDesc;
       $("qaBrowseLink").textContent = t.qaBrowse;
       $("qaLoginHint").textContent = t.qaLoginHint;
+      $("promoEyebrowText").textContent = t.promoEyebrow;
+      $("promoTitleText").textContent = t.promoTitle;
+      $("promoDescText").textContent = t.promoDesc;
+      const promoCta = $("promoBannerCta");
+      promoCta.textContent = t.promoCta;
+      $("promoModalTitle").textContent = t.promoModalTitle;
+      $("promoPlayerClose").textContent = t.promoModalClose;
       $("featureModalClose").textContent = t.close;
       if (state.activeFeatureChip && !$("featureModal").classList.contains("hidden")) {
         renderFeatureModalContent(state.activeFeatureChip);
@@ -2511,6 +2784,7 @@
       });
 
       $("chipGrid").classList.toggle("hidden", state.view !== "docs");
+      $("promoBanner").classList.toggle("hidden", state.view !== "docs");
       $("selectionSection").classList.toggle("hidden", state.view !== "selection");
       $("toolsSection").classList.toggle("hidden", state.view !== "tools");
 
@@ -3256,6 +3530,61 @@
         ? `https://gitee.com/${encodeURIComponent(config.giteeUser)}/${encodeURIComponent(chipObj.giteeRepo)}/issues/new`
         : `https://gitee.com/${encodeURIComponent(config.giteeUser)}`;
     }
+
+    function openPromoPlayer() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      const modal = $("promoPlayerModal");
+      const frame = $("promoPlayerFrame");
+      frame.src = `./megahunt-mcu-promo.html?lang=${state.lang}&autoplay=1&embed=1`;
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      trackEvent("promo-film-open", { source: "promo-banner", lang: state.lang });
+    }
+
+    function closePromoPlayer() {
+      const modal = $("promoPlayerModal");
+      if (modal.classList.contains("hidden")) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch?.(() => {});
+      }
+      const frame = $("promoPlayerFrame");
+      try {
+        frame.contentWindow?.postMessage({ type: "stop-promo" }, "*");
+      } catch (_) {}
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      frame.src = "about:blank";
+      modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function togglePromoFullscreen() {
+      const wrap = document.querySelector(".promo-modal-frame-wrap");
+      if (!wrap) return;
+      if (!document.fullscreenElement) {
+        (wrap.requestFullscreen || wrap.webkitRequestFullscreen)?.call(wrap);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      }
+    }
+
+    $("promoBannerCta").addEventListener("click", openPromoPlayer);
+    $("promoPlayerClose").addEventListener("click", closePromoPlayer);
+    $("promoPlayerModal").addEventListener("click", (e) => {
+      if (e.target === $("promoPlayerModal")) closePromoPlayer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("promoPlayerModal").classList.contains("hidden")) {
+        closePromoPlayer();
+      }
+    });
+    window.addEventListener("message", (e) => {
+      if (!e.data) return;
+      if (e.data.type === "close-promo-modal") {
+        closePromoPlayer();
+      } else if (e.data.type === "toggle-promo-fullscreen") {
+        togglePromoFullscreen();
+      }
+    });
 
     $("openSupportBtn").addEventListener("click", () => {
       updateSupportLinks();

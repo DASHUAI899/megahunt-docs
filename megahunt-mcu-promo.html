@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEGAHUNT 兆讯通用 MCU — 全系3D声画宣传片</title>
+  <style>
+    :root {
+      --bg-deep: #02050e;
+      --cyan: #00f0ff;
+      --blue: #3b82f6;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --purple: #a855f7;
+      --purple-light: #e9d5ff;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: var(--text-main);
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .viewport-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #08152e 0%, #010308 100%);
+    }
+
+    #stage {
+      position: relative;
+      width: min(100vw, 177.7778vh);
+      height: min(100vh, 56.25vw);
+      background: var(--bg-deep);
+      overflow: hidden;
+      box-shadow: 0 0 100px rgba(0, 240, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* 3D Chip CGI Backdrop Layer */
+    .chip-backdrop-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: #02050e;
+    }
+
+    .chip-bg {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.12);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 8s linear,
+                  filter 1s ease;
+      will-change: transform, opacity;
+    }
+
+    .chip-bg.show {
+      opacity: 0.72;
+      transform: scale(1.0);
+    }
+
+    .chip-bg.dim {
+      opacity: 0.38;
+      transform: scale(1.04);
+    }
+
+    .chip-bg.plio-tint {
+      filter: hue-rotate(65deg) saturate(1.55) brightness(0.75) contrast(1.15);
+      opacity: 0.56;
+      transform: scale(1.03);
+    }
+
+    .chip-bg.flagship-hero {
+      opacity: 0.76;
+      filter: saturate(1.22) contrast(1.08);
+      transform: scale(1.0);
+    }
+
+    /* Specular Sweep Beam across 3D chip */
+    .light-sweep {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(0, 240, 255, 0.08) 46%,
+        rgba(255, 255, 255, 0.14) 50%,
+        rgba(245, 158, 11, 0.08) 54%,
+        transparent 70%
+      );
+      transform: translateX(-120%);
+      animation: sweepBeam 7.5s infinite ease-in-out;
+    }
+
+    @keyframes sweepBeam {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    /* Canvas FX Layer (blended above 3D chip renders) */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Cinema Vignette & Color Grading */
+    .cinema-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, rgba(2, 6, 17, 0.18) 32%, rgba(2, 5, 14, 0.84) 100%),
+        linear-gradient(to bottom, rgba(2, 5, 14, 0.72) 0%, transparent 18%, transparent 76%, rgba(2, 5, 14, 0.92) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: absolute;
+      top: 3.4%;
+      left: 4%;
+      right: 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(11px, 1.05vw, 15px);
+      letter-spacing: 0.2em;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 240, 255, 0.45);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
+    }
+
+    .scene-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Consolas", monospace;
+      font-size: clamp(10px, 0.95vw, 14px);
+      color: var(--cyan);
+    }
+
+    .scene-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(2, 12, 30, 0.72);
+      backdrop-filter: blur(8px);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+      color: #e0faff;
+    }
+
+    /* Scenes Layer */
+    .scenes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 8% 5% 13.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(1.06);
+      filter: blur(10px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.7s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .scene.exiting {
+      opacity: 0;
+      transform: scale(0.95);
+      filter: blur(12px);
+    }
+
+    /* Staggered Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene.active .reveal { opacity: 1; transform: translateY(0); }
+    .scene.active .d1 { transition-delay: 0.1s; }
+    .scene.active .d2 { transition-delay: 0.25s; }
+    .scene.active .d3 { transition-delay: 0.42s; }
+    .scene.active .d4 { transition-delay: 0.6s; }
+
+    /* Typography */
+    .eyebrow {
+      font-size: clamp(10px, 1vw, 14px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 0.6%;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+    }
+    .eyebrow.gold { color: var(--gold-light); }
+    .eyebrow.gold::before { background: linear-gradient(90deg, var(--gold), transparent); }
+    .eyebrow.purple { color: #d8b4fe; }
+    .eyebrow.purple::before { background: linear-gradient(90deg, #c084fc, transparent); }
+
+    .hero-title {
+      font-size: clamp(28px, 4.4vw, 68px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #ffffff 15%, #bae6fd 58%, #00f0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(0, 240, 255, 0.35));
+    }
+
+    .hero-title.gold-grad {
+      background: linear-gradient(135deg, #ffffff 15%, #fde68a 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 28px rgba(245, 158, 11, 0.42));
+    }
+
+    .hero-title.purple-grad {
+      background: linear-gradient(135deg, #ffffff 15%, #e9d5ff 55%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 28px rgba(168, 85, 247, 0.45));
+    }
+
+    .scene-title {
+      font-size: clamp(22px, 3vw, 48px);
+      font-weight: 800;
+      line-height: 1.16;
+      margin-bottom: 0.8%;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .scene-sub {
+      font-size: clamp(12px, 1.3vw, 20px);
+      color: #e2e8f0;
+      max-width: 72%;
+      line-height: 1.5;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Glass Spec Cards with Neon Rim */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(6, 16, 36, 0.78), rgba(3, 8, 22, 0.86));
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 14px;
+      padding: 2.1% 2.5%;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    .glass-card.gold-card { border-color: rgba(245, 158, 11, 0.42); }
+    .glass-card.gold-card::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .glass-card.purple-card { border-color: rgba(168, 85, 247, 0.45); }
+    .glass-card.purple-card::before { background: linear-gradient(90deg, transparent, #c084fc, transparent); }
+
+    /* Scene 1 Layout */
+    .intro-center {
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+      padding-top: 9.5%;
+      padding-bottom: 14%;
+    }
+
+    .matrix-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.2%;
+      width: 98%;
+    }
+    .matrix-chip {
+      background: rgba(5, 14, 34, 0.76);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 10% 7%;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .matrix-chip.highlight-gold {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(34, 20, 5, 0.76);
+    }
+    .matrix-chip.highlight-purple {
+      border-color: rgba(168, 85, 247, 0.65);
+      background: rgba(24, 10, 42, 0.76);
+    }
+    .chip-name {
+      font-size: clamp(12px, 1.35vw, 21px);
+      font-weight: 800;
+      color: #fff;
+    }
+    .chip-core {
+      font-size: clamp(9px, 0.85vw, 13px);
+      color: var(--cyan);
+      margin-top: 4px;
+      font-family: "Consolas", monospace;
+    }
+    .matrix-chip.highlight-gold .chip-core { color: var(--gold-light); }
+    .matrix-chip.highlight-purple .chip-core { color: #e9d5ff; }
+    .chip-tag {
+      font-size: clamp(9px, 0.78vw, 12px);
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* Dual Grid */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.6%;
+      margin-top: 2.2%;
+      width: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .card-model {
+      font-size: clamp(18px, 2.2vw, 34px);
+      font-weight: 800;
+      color: #fff;
+    }
+    .card-badge {
+      font-size: clamp(10px, 0.85vw, 13px);
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      font-weight: 700;
+    }
+    .card-badge.gold {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold-light);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .kpi-val {
+      font-size: clamp(13px, 1.45vw, 23px);
+      font-weight: 800;
+      color: var(--cyan);
+      font-family: "Consolas", "PingFang SC", sans-serif;
+    }
+    .gold-card .kpi-val { color: var(--gold-light); }
+    .purple-card .kpi-val { color: #e9d5ff; }
+    .kpi-lbl {
+      font-size: clamp(9px, 0.78vw, 12px);
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: clamp(11px, 1.02vw, 15px);
+      color: #f1f5f9;
+    }
+    .spec-list li { display: flex; align-items: center; gap: 8px; }
+    .spec-list li::before { content: "▸"; color: var(--cyan); font-weight: 700; }
+    .gold-card .spec-list li::before { color: var(--gold); }
+    .purple-card .spec-list li::before { color: #c084fc; }
+
+    .app-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .app-tag {
+      font-size: clamp(9px, 0.8vw, 12px);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #dbeafe;
+    }
+
+    /* Split Showcase (Scene 4 & 5) */
+    .split-showcase {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 3%;
+      align-items: center;
+    }
+
+    .quote-banner {
+      margin: 12px 0 16px;
+      padding: 10px 16px;
+      border-left: 3px solid #c084fc;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.24), rgba(16, 8, 32, 0.35));
+      backdrop-filter: blur(8px);
+      font-size: clamp(12px, 1.15vw, 18px);
+      color: #f3e8ff;
+      font-weight: 600;
+      border-radius: 0 8px 8px 0;
+    }
+    .quote-banner.gold {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(28, 16, 4, 0.35));
+      color: #fef3c7;
+    }
+
+    .protocol-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .proto-pill {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: clamp(10px, 0.9vw, 14px);
+      font-weight: 700;
+      font-family: "Consolas", "PingFang SC", sans-serif;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #f3e8ff;
+    }
+
+    /* Scene 6 Ecosystem */
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2%;
+      width: 100%;
+    }
+    .eco-card { padding: 2.5% 3%; text-align: left; }
+    .eco-title {
+      font-size: clamp(13px, 1.25vw, 19px);
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .eco-desc {
+      font-size: clamp(10px, 0.92vw, 14px);
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .hud-back-link {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: clamp(10px, 0.85vw, 13px);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(8px);
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .hud-back-link:hover {
+      color: #ffffff;
+      border-color: rgba(0, 240, 255, 0.7);
+      background: rgba(14, 165, 233, 0.22);
+    }
+
+    .outro-url {
+      pointer-events: auto;
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 20px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--cyan);
+      text-decoration: none;
+      font-family: "Consolas", monospace;
+      font-size: clamp(11px, 1.05vw, 16px);
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .outro-url:hover {
+      background: rgba(0, 240, 255, 0.24);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.42);
+    }
+
+    /* Flash & Glitch Transition */
+    #transitionFlash {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 8;
+      transition: opacity 0.22s ease;
+    }
+
+    /* Subtitle Bar */
+    .subtitle-bar {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 6.4%;
+      text-align: center;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .subtitle-text {
+      display: inline-block;
+      padding: 7px 22px;
+      border-radius: 10px;
+      background: rgba(2, 6, 17, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      backdrop-filter: blur(10px);
+      font-size: clamp(12px, 1.22vw, 19px);
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Cinematic Start Splash Overlay (enables Audio + Voice Narration on 1st click) */
+    #startOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at center, rgba(4, 14, 34, 0.72), rgba(1, 4, 12, 0.9));
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #startOverlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .start-chip-preview {
+      width: min(36%, 420px);
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.28);
+    }
+    .start-chip-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .start-btn-primary {
+      background: linear-gradient(135deg, #0284c7, #00f0ff);
+      color: #020617;
+      font-weight: 800;
+      font-size: clamp(14px, 1.35vw, 20px);
+      padding: 13px 34px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.55);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    .start-btn-primary:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 44px rgba(0, 240, 255, 0.8);
+    }
+    .start-btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .start-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    /* Playback Control Dock */
+    .control-dock {
+      position: absolute;
+      left: 2.2%;
+      right: 2.2%;
+      bottom: 1.3%;
+      z-index: 20;
+      background: rgba(4, 10, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 14px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .control-dock.hidden {
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .timeline-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #00f0ff, #f59e0b);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+    }
+    .chapter-tick {
+      position: absolute;
+      top: -2px;
+      width: 2px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+    .ctrl-btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: rgba(0, 240, 255, 0.55);
+    }
+    .ctrl-btn.active-btn {
+      background: rgba(0, 240, 255, 0.24);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .chapter-btn { font-size: 11px; padding: 3px 8px; color: #cbd5e1; }
+    .time-readout {
+      font-family: "Consolas", monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      min-width: 84px;
+    }
+
+    .clean-hint {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 25;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 10px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .clean-hint.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrap">
+    <div id="stage">
+      <!-- 3D Rendered Chip Backdrops -->
+      <div class="chip-backdrop-layer">
+        <img id="bgHero" class="chip-bg" src="assets/chip-hero.jpg" alt="MEGAHUNT 3D Chip" />
+        <img id="bgSecurity" class="chip-bg" src="assets/chip-security.jpg" alt="MEGAHUNT Security MCU" />
+        <img id="bgFlagship" class="chip-bg" src="assets/chip-flagship.jpg" alt="MEGAHUNT Flagship LQFP144" />
+      </div>
+
+      <div class="light-sweep"></div>
+      <canvas id="fxCanvas"></canvas>
+      <div class="cinema-overlay"></div>
+      <div id="transitionFlash"></div>
+
+      <!-- Top HUD -->
+      <div class="hud-top">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span id="hudBrand">MEGAHUNT · 兆讯通用 MCU</span>
+        </div>
+        <div class="scene-indicator">
+          <span class="scene-pill" id="sceneLabel">01 / 全系产品矩阵</span>
+          <span id="hudTime">00:00 / 01:32</span>
+          <a class="hud-back-link" id="hudBackLink" href="./index.html">← 返回开发者中心</a>
+        </div>
+      </div>
+
+      <!-- 6 Cinematic Scenes -->
+      <div class="scenes-layer">
+
+        <!-- SCENE 1: 0-7s -->
+        <section class="scene intro-center" id="scene-0">
+          <div style="margin-top: 1%;">
+            <div class="eyebrow reveal d1">MEGAHUNT GENERAL-PURPOSE MCU PORTFOLIO</div>
+            <h1 class="hero-title reveal d2">芯动未来 · 全系赋能</h1>
+            <p class="scene-sub reveal d3" style="margin: 10px auto 0;">
+              覆盖 <strong>72 MHz Cortex-M0</strong> 至 <strong>240 MHz Cortex-M4F</strong> 完整梯队 · 50+ 量产料号
+            </p>
+          </div>
+
+          <div class="matrix-strip reveal d4">
+            <div class="matrix-chip">
+              <div class="chip-name">MH2030B</div>
+              <div class="chip-core">M0 · 72MHz</div>
+              <div class="chip-tag">超紧凑低功耗</div>
+            </div>
+            <div class="matrix-chip">
+              <div class="chip-name">MH2030A</div>
+              <div class="chip-core">M0 · 72MHz</div>
+              <div class="chip-tag">大存储多串口</div>
+            </div>
+            <div class="matrix-chip">
+              <div class="chip-name">MH21xx</div>
+              <div class="chip-core">M3 · 216MHz</div>
+              <div class="chip-tag">主流国密安全</div>
+            </div>
+            <div class="matrix-chip">
+              <div class="chip-name">MH22xx</div>
+              <div class="chip-core">M3 · 216MHz</div>
+              <div class="chip-tag">自研浮点 DSP</div>
+            </div>
+            <div class="matrix-chip highlight-purple">
+              <div class="chip-name">MH240x</div>
+              <div class="chip-core">M4F · 216MHz</div>
+              <div class="chip-tag">双路 PLIO · 预告</div>
+            </div>
+            <div class="matrix-chip highlight-gold">
+              <div class="chip-name">MH242x</div>
+              <div class="chip-core">M4F · 240MHz</div>
+              <div class="chip-tag">旗舰 CCM 零等待</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: 7-17s -->
+        <section class="scene" id="scene-1">
+          <div class="eyebrow reveal d1">CORTEX-M0 SERIES · 72 MHz 零等待高效能</div>
+          <h2 class="scene-title reveal d2">精巧低耗 · 通用全能</h2>
+          <div class="dual-grid">
+            <div class="glass-card reveal d3">
+              <div class="card-header">
+                <span class="card-model">MH2030B</span>
+                <span class="card-badge">超紧凑低功耗</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">3×3mm</div><div class="kpi-lbl">QFN20 超小封装</div></div>
+                <div class="kpi-box"><div class="kpi-val">1.3 µA</div><div class="kpi-lbl">待机超低功耗</div></div>
+                <div class="kpi-box"><div class="kpi-val">72 MHz</div><div class="kpi-lbl">TZWS 零等待</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>自研 TZWS Flash-Lite® 64KB + 8KB SRAM，零等待高速取指</li>
+                <li>支持 1.8~3.6V 宽压供电、5 路唤醒与 5V 耐压 I/O</li>
+                <li>集成 1×ADC、2×UART、2×SPI、1~2×I2C，极简外围 BOM</li>
+              </ul>
+              <div class="app-tags">
+                <span class="app-tag">微型传感模块</span>
+                <span class="app-tag">便携低功耗控制</span>
+                <span class="app-tag">电池供电终端</span>
+              </div>
+            </div>
+
+            <div class="glass-card reveal d4">
+              <div class="card-header">
+                <span class="card-model">MH2030A</span>
+                <span class="card-badge">大存储通用 · 强模拟</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">384 KB</div><div class="kpi-lbl">大 Flash 存储</div></div>
+                <div class="kpi-box"><div class="kpi-val">6×USART</div><div class="kpi-lbl">多串口并发</div></div>
+                <div class="kpi-box"><div class="kpi-val">3×OPA</div><div class="kpi-lbl">集成运放+2×COMP</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>64K~384K Flash + 最高 32KB 奇偶校验 SRAM，内置硬件除/开方</li>
+                <li>集成 2Msps ADC、3 路运放与 2 路比较器，强化模拟信号链</li>
+                <li>覆盖 TSSOP20 / LQFP32 / QFN32 / LQFP48 / QFN48 多封装</li>
+              </ul>
+              <div class="app-tags">
+                <span class="app-tag">智能家电</span>
+                <span class="app-tag">工业传感</span>
+                <span class="app-tag">多串口通信网关</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: 17-28s -->
+        <section class="scene" id="scene-2">
+          <div class="eyebrow gold reveal d1">CORTEX-M3 SERIES · 216 MHz 主流安全与高算力</div>
+          <h2 class="scene-title reveal d2">硬核国密守护 · 自研浮点算力</h2>
+          <div class="dual-grid">
+            <div class="glass-card gold-card reveal d3">
+              <div class="card-header">
+                <span class="card-model">MH21xx</span>
+                <span class="card-badge gold">主流安全 · 15 款料号</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">216 MHz</div><div class="kpi-lbl">Cortex-M3 内核</div></div>
+                <div class="kpi-box"><div class="kpi-val">96 KB</div><div class="kpi-lbl">零等待 SRAM</div></div>
+                <div class="kpi-box"><div class="kpi-val">SM1/3/4/7</div><div class="kpi-lbl">国密+AES+TRNG</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>硬件集成国密 SM1/SM3/SM4/SM7、AES 与真随机数发生器 TRNG</li>
+                <li>最高 1024K Flash，支持以太网 ETH、CAN、USB、FSMC/并口 LCD</li>
+                <li>LQFP48 至 LQFP144 / QFN100 丰富封装，至多 112 路 GPIO</li>
+              </ul>
+              <div class="app-tags">
+                <span class="app-tag">金融安全设备</span>
+                <span class="app-tag">工业控制</span>
+                <span class="app-tag">智能支付终端</span>
+              </div>
+            </div>
+
+            <div class="glass-card reveal d4">
+              <div class="card-header">
+                <span class="card-model">MH22xx</span>
+                <span class="card-badge">高算力通用 · 14 款料号</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">DSP Core</div><div class="kpi-lbl">自研浮点+FPU</div></div>
+                <div class="kpi-box"><div class="kpi-val">0.8 µA</div><div class="kpi-lbl">超低待机功耗</div></div>
+                <div class="kpi-box"><div class="kpi-val">+2M PSRAM</div><div class="kpi-lbl">可选合封扩展</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>216MHz Cortex-M3 融合 FPU 与自研浮点 DSP，算力跃升</li>
+                <li>支持免晶体 USB 与 CAN 并发、10 路唤醒及 PCROP 代码保护</li>
+                <li>特色衍生型号内嵌 6 轴 IMU 算法（MH22G3）与 QSPI 高速接口</li>
+              </ul>
+              <div class="app-tags">
+                <span class="app-tag">物联网终端</span>
+                <span class="app-tag">加密安全设备</span>
+                <span class="app-tag">高精度便携仪表</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: 28-38s -->
+        <section class="scene" id="scene-3">
+          <div class="split-showcase">
+            <div>
+              <div class="eyebrow purple reveal d1">UPCOMING INNOVATION · 即将发布</div>
+              <h2 class="hero-title purple-grad reveal d2" style="font-size: clamp(26px, 3.6vw, 56px);">MH240x · 双路 PLIO</h2>
+              <div class="quote-banner reveal d3">
+                “让外设不再受限于芯片定义，让硬件接口由开发者自由创造。”
+              </div>
+              <div class="glass-card purple-card reveal d4">
+                <div class="kpi-row">
+                  <div class="kpi-box"><div class="kpi-val">216 MHz</div><div class="kpi-lbl">Cortex-M4F</div></div>
+                  <div class="kpi-box"><div class="kpi-val">2× PLIO</div><div class="kpi-lbl">指令级可编程 IO</div></div>
+                  <div class="kpi-box"><div class="kpi-val">USB HS PHY</div><div class="kpi-lbl">内置高速 PHY</div></div>
+                </div>
+                <ul class="spec-list">
+                  <li>双路可编程逻辑 I/O 与 DMA 硬件协同，独立完成波形与协议收发</li>
+                  <li>大幅释放 CPU 算力，轻松扩展标准外设或自定义非标私有协议</li>
+                  <li>集成双路 CAN-FD、免晶体 USB FS、OSPI / DCMI 与 PCROP 加密</li>
+                </ul>
+                <div class="protocol-pills">
+                  <span class="proto-pill">SPI / QSPI 扩展</span>
+                  <span class="proto-pill">RGB 显示驱动</span>
+                  <span class="proto-pill">电机编码器采集</span>
+                  <span class="proto-pill">红外 / 私有协议</span>
+                </div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+        </section>
+
+        <!-- SCENE 5: 38-50s -->
+        <section class="scene" id="scene-4">
+          <div class="split-showcase">
+            <div>
+              <div class="eyebrow gold reveal d1">FLAGSHIP PERFORMANCE · 旗舰高性能 · 11 款料号</div>
+              <h2 class="hero-title gold-grad reveal d2" style="font-size: clamp(26px, 3.7vw, 58px);">MH242x · 240MHz CCM</h2>
+              <div class="quote-banner gold reveal d3">
+                “240 MHz 全速零等待取指执行，关键控制算法摆脱总线争抢与中断抖动。”
+              </div>
+              <div class="glass-card gold-card reveal d4">
+                <div class="kpi-row">
+                  <div class="kpi-box"><div class="kpi-val">240 MHz</div><div class="kpi-lbl">Cortex-M4F 旗舰</div></div>
+                  <div class="kpi-box"><div class="kpi-val">64/128 KB</div><div class="kpi-lbl">可执行 CCM 内存</div></div>
+                  <div class="kpi-box"><div class="kpi-val">5.33 Msps</div><div class="kpi-lbl">3× 高速 ADC</div></div>
+                </div>
+                <ul class="spec-list">
+                  <li>1024K Flash + 260KB SRAM，可选合封 8MB PSRAM（MH24D9）及 SDRAM 扩展</li>
+                  <li>旗舰级模拟前端：3×5.33Msps ADC + 2×DAC + 4×PGA 运放 + 4×比较器</li>
+                  <li>全速互联：双 CAN-FD + 以太网 ETH + USB OTG HS/FS + OSPI/QSPI/LCD</li>
+                </ul>
+                <div class="app-tags">
+                  <span class="app-tag">高端工业控制</span>
+                  <span class="app-tag">FOC 电机驱动</span>
+                  <span class="app-tag">数字电源闭环</span>
+                  <span class="app-tag">高清 HMI 人机界面</span>
+                </div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+        </section>
+
+        <!-- SCENE 6: 50-60s -->
+        <section class="scene intro-center" id="scene-5">
+          <div>
+            <div class="eyebrow reveal d1">DEVELOPER ECOSYSTEM · 从原型到量产快人一步</div>
+            <h2 class="hero-title reveal d2" style="font-size: clamp(26px, 3.8vw, 60px);">MEGAHUNT 兆讯通用 MCU</h2>
+          </div>
+
+          <div class="eco-grid reveal d3">
+            <div class="glass-card eco-card">
+              <div class="eco-title">开源双源文档与工具</div>
+              <div class="eco-desc">
+                GitHub / Gitee 双源同步，一站式获取 Datasheet、参考手册、HDK 硬件设计、SDK、DFP Pack 与引脚分配工具。
+              </div>
+            </div>
+            <div class="glass-card eco-card">
+              <div class="eco-title">主流 IDE 与开源调试器</div>
+              <div class="eco-desc">
+                无缝适配 Keil MDK / IAR、J-Link 与免驱 CMSIS-DAP；官方开源基于 MH2203CBT6 的 CMSIS-DAP 调试器方案。
+              </div>
+            </div>
+            <div class="glass-card eco-card">
+              <div class="eco-title">8 大第三方烧录生态</div>
+              <div class="eco-desc">
+                全面适配轩微、正点原子、金雕、昂科、野火、创芯工坊、阿莫智能、安富莱，覆盖研发调试与自动化量产。
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal d4" style="text-align: center;">
+            <div style="font-size: clamp(13px, 1.35vw, 21px); color: #f1f5f9; font-weight: 700; letter-spacing: 0.14em;">
+              芯动未来 · 驱动每一代智能硬件
+            </div>
+            <a class="outro-url" href="./index.html">https://dashuai899.github.io/megahunt-docs/</a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Subtitle Bar removed for unobstructed stage -->
+
+      <!-- Launch Splash Overlay -->
+      <div id="startOverlay">
+        <div class="start-chip-preview">
+          <img src="assets/chip-hero.jpg" alt="MEGAHUNT 3D Preview" />
+        </div>
+        <div>
+          <div id="splashTitle" style="font-size: clamp(20px, 2.5vw, 38px); font-weight: 900; letter-spacing: 0.08em;">
+            MEGAHUNT 兆讯通用 MCU 宣传片
+          </div>
+          <div id="splashSub" style="font-size: clamp(12px, 1.1vw, 16px); color: #94a3b8; margin-top: 6px;">
+            3D 芯片视觉渲染 · 发光数据流与跃迁转场 · 全系深度中文语音解说 · 电子科幻配乐
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+          <button class="start-btn-primary" id="btnStartFull">▶ 开启声画完整版（配乐 + 语音解说）</button>
+          <button class="start-btn-secondary" id="btnStartMuted">静音预览</button>
+          <button class="start-btn-secondary" id="btnSplashLang" style="border-color: rgba(0,240,255,0.5); color: #e0faff;">🌐 Switch to English</button>
+        </div>
+      </div>
+
+      <div class="clean-hint" id="cleanHint">已隐藏控制栏（按 H 键恢复）</div>
+
+      <!-- Playback Controls -->
+      <div class="control-dock" id="controlDock">
+        <div class="timeline-track" id="timelineTrack">
+          <div class="timeline-fill" id="timelineFill"></div>
+        </div>
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <button class="ctrl-btn active-btn" id="btnPlay">⏸ 暂停</button>
+            <button class="ctrl-btn" id="btnRestart">↺ 重播</button>
+            <span class="time-readout" id="timeReadout">00.0s / 92.0s</span>
+          </div>
+          <div class="ctrl-group" id="chapterButtons"></div>
+          <div class="ctrl-group">
+            <button class="ctrl-btn" id="btnSound">🔊 声音</button>
+            <button class="ctrl-btn" id="btnLang" style="border-color: rgba(0,240,255,0.5); color: #bae6fd;">🌐 中/EN</button>
+            <button class="ctrl-btn" id="btnFullscreen">⛶ 全屏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DURATION = 92.0;
+      const urlParams = new URLSearchParams(window.location.search);
+      let currentLang = urlParams.get('lang') === 'en' ? 'en' : 'zh';
+      const isEmbed = urlParams.get('embed') === '1';
+      const autoStart = urlParams.get('autoplay') === '1';
+
+      const UI_TEXT = {
+        zh: {
+          docTitle: 'MEGAHUNT 兆讯通用 MCU — 全系3D声画宣传片',
+          hudBrand: 'MEGAHUNT · 兆讯通用 MCU',
+          hudBack: '← 返回开发者中心',
+          hudCloseEmbed: '✕ 关闭并返回',
+          splashTitle: 'MEGAHUNT 兆讯通用 MCU 宣传片',
+          splashSub: '3D 芯片视觉渲染 · 发光数据流与跃迁转场 · 全系深度中文语音解说 · 电子科幻配乐',
+          btnStartFull: '▶ 开启声画完整版（配乐 + 语音解说）',
+          btnStartMuted: '静音预览',
+          btnSplashLang: '🌐 Switch to English',
+          btnLang: '🌐 中/EN',
+          play: '▶ 播放',
+          pause: '⏸ 暂停',
+          restart: '↺ 重播',
+          soundOn: '🔊 声音',
+          soundOff: '🔇 静音',
+          fullscreen: '⛶ 全屏',
+          cleanHint: '已隐藏控制栏（按 H 键恢复）'
+        },
+        en: {
+          docTitle: 'MEGAHUNT General-Purpose MCU — 3D Product Showcase',
+          hudBrand: 'MEGAHUNT · GP MCU PORTFOLIO',
+          hudBack: '← Developer Center',
+          hudCloseEmbed: '✕ Close',
+          splashTitle: 'MEGAHUNT General-Purpose MCU Showcase',
+          splashSub: '3D Chip CGI · Luminous Data Streams · Full English Voiceover & Sci-Fi Synth',
+          btnStartFull: '▶ Start Full Experience (Audio + Voiceover)',
+          btnStartMuted: 'Muted Preview',
+          btnSplashLang: '🌐 切换为中文版',
+          btnLang: '🌐 EN/中',
+          play: '▶ Play',
+          pause: '⏸ Pause',
+          restart: '↺ Replay',
+          soundOn: '🔊 Sound',
+          soundOff: '🔇 Muted',
+          fullscreen: '⛶ Fullscreen',
+          cleanHint: 'Controls hidden (Press H to restore)'
+        }
+      };
+
+      const SCENE_HTML_EN = [
+        `<div style="margin-top: 1%;">
+          <div class="eyebrow reveal d1">MEGAHUNT GENERAL-PURPOSE MCU PORTFOLIO</div>
+          <h1 class="hero-title reveal d2">Powering Next-Gen Intelligence</h1>
+          <p class="scene-sub reveal d3" style="margin: 10px auto 0;">
+            Scalable portfolio from <strong>72 MHz Cortex-M0</strong> to <strong>240 MHz Cortex-M4F</strong> · 50+ Production Part Numbers
+          </p>
+        </div>
+        <div class="matrix-strip reveal d4">
+          <div class="matrix-chip"><div class="chip-name">MH2030B</div><div class="chip-core">M0 · 72MHz</div><div class="chip-tag">Ultra-Compact LP</div></div>
+          <div class="matrix-chip"><div class="chip-name">MH2030A</div><div class="chip-core">M0 · 72MHz</div><div class="chip-tag">Large Flash & 6×UART</div></div>
+          <div class="matrix-chip"><div class="chip-name">MH21xx</div><div class="chip-core">M3 · 216MHz</div><div class="chip-tag">Hardware Security</div></div>
+          <div class="matrix-chip"><div class="chip-name">MH22xx</div><div class="chip-core">M3 · 216MHz</div><div class="chip-tag">FP DSP Core</div></div>
+          <div class="matrix-chip highlight-purple"><div class="chip-name">MH240x</div><div class="chip-core">M4F · 216MHz</div><div class="chip-tag">Dual PLIO · Coming</div></div>
+          <div class="matrix-chip highlight-gold"><div class="chip-name">MH242x</div><div class="chip-core">M4F · 240MHz</div><div class="chip-tag">Flagship Zero-Wait CCM</div></div>
+        </div>`,
+
+        `<div class="eyebrow reveal d1">CORTEX-M0 SERIES · 72 MHz ZERO-WAIT EFFICIENCY</div>
+        <h2 class="scene-title reveal d2">Ultra-Compact & Versatile Control</h2>
+        <div class="dual-grid">
+          <div class="glass-card reveal d3">
+            <div class="card-header"><span class="card-model">MH2030B</span><span class="card-badge">Ultra-Compact Low Power</span></div>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-val">3×3mm</div><div class="kpi-lbl">QFN20 Footprint</div></div>
+              <div class="kpi-box"><div class="kpi-val">1.3 µA</div><div class="kpi-lbl">Standby Current</div></div>
+              <div class="kpi-box"><div class="kpi-val">72 MHz</div><div class="kpi-lbl">TZWS Zero-Wait</div></div>
+            </div>
+            <ul class="spec-list">
+              <li>Proprietary TZWS Flash-Lite® 64KB + 8KB SRAM for zero-wait execution</li>
+              <li>1.8–3.6V wide supply, 5 wakeup sources & 5V-tolerant I/O pins</li>
+              <li>Integrated ADC, 2×UART, 2×SPI, I2C for minimal external BOM</li>
+            </ul>
+            <div class="app-tags"><span class="app-tag">Smart Sensors</span><span class="app-tag">Portable Control</span><span class="app-tag">Battery IoT</span></div>
+          </div>
+          <div class="glass-card reveal d4">
+            <div class="card-header"><span class="card-model">MH2030A</span><span class="card-badge">Large Flash · Rich Analog</span></div>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-val">384 KB</div><div class="kpi-lbl">Max Flash Memory</div></div>
+              <div class="kpi-box"><div class="kpi-val">6×USART</div><div class="kpi-lbl">Multi-Serial Ports</div></div>
+              <div class="kpi-box"><div class="kpi-val">3×OPA</div><div class="kpi-lbl">Op-Amps + 2×COMP</div></div>
+            </div>
+            <ul class="spec-list">
+              <li>64K–384K Flash + up to 32KB parity SRAM, hardware DIV/SQRT unit</li>
+              <li>2Msps ADC, 3×Op-Amps & 2×Comparators for precision analog sensing</li>
+              <li>TSSOP20 / LQFP32 / QFN32 / LQFP48 / QFN48 package options</li>
+            </ul>
+            <div class="app-tags"><span class="app-tag">Smart Appliances</span><span class="app-tag">Industrial Sensing</span><span class="app-tag">Serial Gateways</span></div>
+          </div>
+        </div>`,
+
+        `<div class="eyebrow gold reveal d1">CORTEX-M3 SERIES · 216 MHz SECURITY & HIGH COMPUTE</div>
+        <h2 class="scene-title reveal d2">Hardware-Grade Security & FP DSP</h2>
+        <div class="dual-grid">
+          <div class="glass-card gold-card reveal d3">
+            <div class="card-header"><span class="card-model">MH21xx</span><span class="card-badge gold">Mainstream Security · 15 SKUs</span></div>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-val">216 MHz</div><div class="kpi-lbl">Cortex-M3 Core</div></div>
+              <div class="kpi-box"><div class="kpi-val">96 KB</div><div class="kpi-lbl">Zero-Wait SRAM</div></div>
+              <div class="kpi-box"><div class="kpi-val">CRYPTO</div><div class="kpi-lbl">AES / SM / TRNG</div></div>
+            </div>
+            <ul class="spec-list">
+              <li>Hardware AES, SM1/SM3/SM4/SM7 crypto engines & True RNG (TRNG)</li>
+              <li>Up to 1024KB Flash with Ethernet, CAN, USB Device & FSMC/LCD</li>
+              <li>LQFP48 to LQFP144 / QFN100 packages, up to 112 GPIOs</li>
+            </ul>
+            <div class="app-tags"><span class="app-tag">Payment & Security</span><span class="app-tag">Industrial Control</span><span class="app-tag">Smart Terminals</span></div>
+          </div>
+          <div class="glass-card reveal d4">
+            <div class="card-header"><span class="card-model">MH22xx</span><span class="card-badge">High-Compute · 14 SKUs</span></div>
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-val">DSP Core</div><div class="kpi-lbl">In-House FP DSP+FPU</div></div>
+              <div class="kpi-box"><div class="kpi-val">0.8 µA</div><div class="kpi-lbl">Ultra-Low Standby</div></div>
+              <div class="kpi-box"><div class="kpi-val">+2M PSRAM</div><div class="kpi-lbl">SiP Option</div></div>
+            </div>
+            <ul class="spec-list">
+              <li>216MHz Cortex-M3 enhanced with FPU & proprietary floating-point DSP</li>
+              <li>Crystal-less USB + CAN concurrency, 10 wakeups & PCROP protection</li>
+              <li>Specialized SKUs with embedded 6-Axis IMU algorithm & QSPI</li>
+            </ul>
+            <div class="app-tags"><span class="app-tag">IoT Endpoints</span><span class="app-tag">Encrypted Devices</span><span class="app-tag">Smart Meters</span></div>
+          </div>
+        </div>`,
+
+        `<div class="split-showcase">
+          <div>
+            <div class="eyebrow purple reveal d1">UPCOMING INNOVATION · COMING SOON</div>
+            <h2 class="hero-title purple-grad reveal d2" style="font-size: clamp(26px, 3.6vw, 56px);">MH240x · Dual PLIO</h2>
+            <div class="quote-banner reveal d3">
+              “Break free from fixed peripherals — define custom hardware interfaces in software.”
+            </div>
+            <div class="glass-card purple-card reveal d4">
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">216 MHz</div><div class="kpi-lbl">Cortex-M4F</div></div>
+                <div class="kpi-box"><div class="kpi-val">2× PLIO</div><div class="kpi-lbl">Programmable Logic IO</div></div>
+                <div class="kpi-box"><div class="kpi-val">USB HS PHY</div><div class="kpi-lbl">Integrated High-Speed</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>Dual instruction-level programmable I/O with DMA hardware offload</li>
+                <li>Generates deterministic waveforms & custom protocols with zero CPU overhead</li>
+                <li>Dual CAN-FD, crystal-less USB FS, OSPI / DCMI & PCROP code protection</li>
+              </ul>
+              <div class="protocol-pills">
+                <span class="proto-pill">SPI / QSPI Expansion</span>
+                <span class="proto-pill">RGB Display Drive</span>
+                <span class="proto-pill">Motor Encoders</span>
+                <span class="proto-pill">Custom Protocols</span>
+              </div>
+            </div>
+          </div>
+          <div></div>
+        </div>`,
+
+        `<div class="split-showcase">
+          <div>
+            <div class="eyebrow gold reveal d1">FLAGSHIP PERFORMANCE · 11 PRODUCTION SKUs</div>
+            <h2 class="hero-title gold-grad reveal d2" style="font-size: clamp(26px, 3.7vw, 58px);">MH242x · 240MHz CCM</h2>
+            <div class="quote-banner gold reveal d3">
+              “Zero-wait 240 MHz execution in executable CCM — eliminating bus contention & ISR jitter.”
+            </div>
+            <div class="glass-card gold-card reveal d4">
+              <div class="kpi-row">
+                <div class="kpi-box"><div class="kpi-val">240 MHz</div><div class="kpi-lbl">Cortex-M4F Flagship</div></div>
+                <div class="kpi-box"><div class="kpi-val">64/128 KB</div><div class="kpi-lbl">Executable CCM</div></div>
+                <div class="kpi-box"><div class="kpi-val">5.33 Msps</div><div class="kpi-lbl">3× High-Speed ADC</div></div>
+              </div>
+              <ul class="spec-list">
+                <li>1024KB Flash + 260KB SRAM, optional SiP 8MB PSRAM & SDRAM interface</li>
+                <li>Flagship analog: 3×5.33Msps ADC, 2×DAC, 4×PGA Op-Amps & 4×Comparators</li>
+                <li>High-speed I/O: Dual CAN-FD, Ethernet, USB OTG HS/FS, OSPI/QSPI & LCD</li>
+              </ul>
+              <div class="app-tags">
+                <span class="app-tag">Industrial Automation</span>
+                <span class="app-tag">FOC Motor Drive</span>
+                <span class="app-tag">Digital Power</span>
+                <span class="app-tag">High-Res HMI</span>
+              </div>
+            </div>
+          </div>
+          <div></div>
+        </div>`,
+
+        `<div>
+          <div class="eyebrow reveal d1">DEVELOPER ECOSYSTEM · FASTER FROM PROTOTYPE TO MASS PRODUCTION</div>
+          <h2 class="hero-title reveal d2" style="font-size: clamp(26px, 3.8vw, 60px);">MEGAHUNT General-Purpose MCU</h2>
+        </div>
+        <div class="eco-grid reveal d3">
+          <div class="glass-card eco-card">
+            <div class="eco-title">One-Stop Open Documentation</div>
+            <div class="eco-desc">
+              GitHub & Gitee mirrors with Datasheets, Reference Manuals, HDK schematics, SDKs, DFP Packs & Pin Selection Tools.
+            </div>
+          </div>
+          <div class="glass-card eco-card">
+            <div class="eco-title">Mainstream IDEs & Open Debugger</div>
+            <div class="eco-desc">
+              Full support for Keil MDK, IAR, J-Link & driverless CMSIS-DAP, plus an open-source CMSIS-DAP debugger built on MH2203.
+            </div>
+          </div>
+          <div class="glass-card eco-card">
+            <div class="eco-title">Mass-Production Programmers</div>
+            <div class="eco-desc">
+              Broad ecosystem support across 8 major offline & automated gang programmer partners for seamless factory deployment.
+            </div>
+          </div>
+        </div>
+        <div class="reveal d4" style="text-align: center;">
+          <div style="font-size: clamp(13px, 1.35vw, 21px); color: #f1f5f9; font-weight: 700; letter-spacing: 0.14em;">
+            INNOVATE WITHOUT LIMITS · POWERING SMART HARDWARE WORLDWIDE
+          </div>
+          <a class="outro-url" href="./index.html">https://dashuai899.github.io/megahunt-docs/</a>
+        </div>`
+      ];
+
+      const SCENES = [
+        {
+          id: 0, start: 0, end: 10,
+          short: '01 全系矩阵', shortEn: '01 Portfolio',
+          label: '01 / 全系产品矩阵', labelEn: '01 / Full Portfolio',
+          accent: '#00f0ff',
+          bg: 'hero',
+          cues: [
+            {
+              id: 'c0a', t: 0.1,
+              text: '从微型传感到工业核心，一颗芯，驱动无限可能。',
+              speech: '从微型传感到工业核心，一颗芯，驱动无限可能。',
+              textEn: 'From micro-sensors to industrial automation — one silicon family powering endless innovation.',
+              speechEn: 'From micro-sensors to industrial automation, one silicon family powering endless innovation.'
+            },
+            {
+              id: 'c0b', t: 4.2,
+              text: 'MEGAHUNT 兆讯通用 MCU 全系矩阵，覆盖 M0 至 M4F 完整产品梯队，50+ 款量产料号全面赋能智能硬件。',
+              speech: '欢迎走进兆讯通用 MCU 全系产品矩阵，全面覆盖从 M 零、M 三到 M 四 F 完整架构梯队，超过五十款量产料号，为每一代智能硬件注入澎湃动力。',
+              textEn: 'Meet the MEGAHUNT General-Purpose MCU portfolio — spanning Cortex-M0 to Cortex-M4F with over 50 production-ready devices.',
+              speechEn: 'Meet the Megahunt general-purpose MCU portfolio, spanning Cortex M-zero, M-three, to Cortex M-four-F architectures, with over fifty production-ready devices engineered for next-generation smart hardware.'
+            }
+          ]
+        },
+        {
+          id: 1, start: 10, end: 28,
+          short: '02 MH2030', shortEn: '02 MH2030',
+          label: '02 / MH2030B · MH2030A', labelEn: '02 / MH2030B · MH2030A',
+          accent: '#00f0ff',
+          bg: 'hero-dim',
+          cues: [
+            {
+              id: 'c1a', t: 10.1,
+              text: 'MH2030B 主打超紧凑低功耗：72MHz 零等待执行，最小 3×3mm QFN20 封装，待机低至 1.3µA，支持 5V 耐压 I/O。',
+              speech: '首先亮相的是 M 零家族。MH 二零三零 B 主打超紧凑与超低功耗，依托自研零等待闪存架构实现七十二兆赫兹全速运行，最小仅三乘三毫米封装，待机电流低至一点三微安，并支持五伏耐压接口，专为微型传感与便携低功耗设备打造。',
+              textEn: 'MH2030B delivers 72MHz zero-wait performance in a 3×3mm QFN20 package, with 1.3µA standby current and 5V-tolerant I/Os.',
+              speechEn: 'Starting with our Cortex M-zero family. The M-H twenty-thirty B combines 72 megahertz zero-wait flash execution in an ultra-compact three-by-three millimeter QFN20 footprint, sipping just 1.3 microamps in standby with 5-volt tolerant I-Os for miniature sensors and portable devices.'
+            },
+            {
+              id: 'c1b', t: 19.2,
+              text: 'MH2030A 主打大存储与强模拟：最高 384KB Flash 与 32KB 奇偶校验 SRAM，集成 6 路串口、3 路运放与 2 路比较器。',
+              speech: '同系列的 MH 二零三零 A 则面向大存储与多接口通用场景，最高配备三百八十四 K 闪存与三十二 K 奇偶校验内存，内置硬件除开方、六路串口、三路运放与两路比较器，轻松驾驭智能家电、工业传感与多串口通信网关。',
+              textEn: 'MH2030A scales up to 384KB Flash, 32KB parity SRAM, 6×USARTs, 3×Op-Amps & 2×Comparators for smart appliances and industrial sensing.',
+              speechEn: 'The M-H twenty-thirty A expands capacity up to 384 kilobytes of Flash and 32 kilobytes of parity SRAM, integrating six USART channels, three op-amps, two comparators, and a 2-mega-sample ADC — ideal for smart appliances and multi-serial gateways.'
+            }
+          ]
+        },
+        {
+          id: 2, start: 28, end: 47,
+          short: '03 MH21/22', shortEn: '03 MH21/22',
+          label: '03 / MH21xx · MH22xx', labelEn: '03 / MH21xx · MH22xx',
+          accent: '#f59e0b',
+          bg: 'security',
+          cues: [
+            {
+              id: 'c2a', t: 28.1,
+              text: 'MH21xx 主流安全系列：216MHz Cortex-M3，最高 96KB 零等待 SRAM，硬件集成国密 SM1/3/4/7、AES 与 TRNG。',
+              speech: '步入二百一十六兆赫兹 M 三主力梯队。MH 二一系列主打硬件级主流安全，最高配备九十六 K 零等待内存与一兆闪存，硬件集成国密 SM 一、三、四、七、AES 加密与真随机数发生器，并支持以太网、CAN 总线与并口液晶屏，筑牢金融支付与工业控制安全底座。',
+              textEn: 'MH21xx (216MHz Cortex-M3) integrates up to 96KB zero-wait SRAM, hardware AES/SM crypto, TRNG, Ethernet, CAN & LCD.',
+              speechEn: 'Stepping up to 216 megahertz Cortex M-three. The M-H twenty-one series is built for hardware-grade security, packing up to 96 kilobytes of zero-wait SRAM, hardware AES, SM cryptographic accelerators, true random number generation, plus Ethernet, CAN, and parallel LCD for financial terminals and industrial control.'
+            },
+            {
+              id: 'c2b', t: 37.8,
+              text: 'MH22xx 高算力通用系列：内置 FPU 与自研浮点 DSP Core，0.8µA 超低待机，支持免晶体 USB+CAN 并发及合封 2M PSRAM。',
+              speech: 'MH 二二系列进一步释放高算力潜能，在 M 三内核之上融合浮点单元与自研浮点 DSP 核心，待机功耗低至零点八微安，支持免晶体 USB 与 CAN 并发，更有合封两兆内存以及内嵌六轴姿态算法的特色型号，全面赋能高端物联网终端与便携仪表。',
+              textEn: 'MH22xx boosts compute with FPU & proprietary floating-point DSP Core, 0.8µA standby, crystal-less USB+CAN & optional SiP 2MB PSRAM.',
+              speechEn: 'The M-H twenty-two series accelerates compute with an integrated FPU and proprietary floating-point DSP core, achieving an ultra-low 0.8 microamp standby, concurrent crystal-less USB and CAN, optional two-megabyte SiP PSRAM, and embedded 6-axis IMU options for advanced IoT endpoints.'
+            }
+          ]
+        },
+        {
+          id: 3, start: 47, end: 62,
+          short: '04 MH240x', shortEn: '04 MH240x',
+          label: '04 / MH240x · PLIO 预告', labelEn: '04 / MH240x · PLIO Preview',
+          accent: '#c084fc',
+          bg: 'plio',
+          cues: [
+            {
+              id: 'c3a', t: 47.1,
+              text: '即将发布的 MH240x：216MHz Cortex-M4F，创新搭载双路指令级可编程 PLIO 引擎，与 DMA 硬件协同独立收发波形。',
+              speech: '面向未来的创新之作，即将发布的 MH 二四零系列，基于二百一十六兆赫兹 M 四 F 内核，创新搭载双路指令级可编程 PLIO 逻辑接口引擎，可与 DMA 硬件协同独立完成波形生成与协议收发，大幅释放主核算力。',
+              textEn: 'Coming soon: MH240x (216MHz Cortex-M4F) introduces Dual Programmable Logic I/O (PLIO) engines with hardware DMA offload.',
+              speechEn: 'Introducing our upcoming innovation: the M-H two-forty series. Powered by a 216 megahertz Cortex M-four-F core, it pioneers dual instruction-level programmable logic I-O engines that collaborate with DMA to synthesize deterministic waveforms and offload the CPU.'
+            },
+            {
+              id: 'c3b', t: 55.2,
+              text: '内置高速 USB HS PHY 与双路 CAN-FD，灵活扩展 QSPI、RGB 显示、编码器与私有协议——让硬件接口由开发者自由创造。',
+              speech: '配合内置高速 USB 物理层与双路 CAN FD，可自由扩展高速串口、RGB 显示、电机编码器乃至自定义私有协议，真正做到让外设不再受限于芯片定义，让硬件接口由开发者自由创造。',
+              textEn: 'With built-in USB HS PHY & Dual CAN-FD, freely create QSPI, RGB display, encoder, or proprietary interfaces in software.',
+              speechEn: 'Combined with an integrated USB high-speed PHY and dual CAN F-D, developers can freely build QSPI, RGB display drivers, motor encoders, or custom protocols — breaking free from fixed silicon peripherals.'
+            }
+          ]
+        },
+        {
+          id: 4, start: 62, end: 80,
+          short: '05 MH242x', shortEn: '05 MH242x',
+          label: '05 / MH242x · 旗舰 CCM', labelEn: '05 / MH242x · Flagship CCM',
+          accent: '#f59e0b',
+          bg: 'flagship',
+          cues: [
+            {
+              id: 'c4a', t: 62.1,
+              text: '旗舰之作 MH242x：240MHz Cortex-M4F，内置 64/128KB 可执行 CCM 零等待内核耦合内存，彻底摆脱总线争抢。',
+              speech: '最后登场的是旗舰高性能系列，MH 二四二系列。主频高达二百四十兆赫兹，内置最高一百二十八 K 可执行 CCM 内核耦合内存，指令与关键控制算法走独立高速总线零等待运行，彻底告别总线争抢与高频中断抖动。',
+              textEn: 'Flagship MH242x: 240MHz Cortex-M4F with up to 128KB executable zero-wait CCM, eliminating bus contention and ISR jitter.',
+              speechEn: 'Meet our flagship powerhouse: the M-H two-forty-two series. Running at 240 megahertz with up to 128 kilobytes of executable Core-Coupled Memory, critical real-time algorithms execute at full speed with zero wait states, completely free from DMA bus contention and interrupt jitter.'
+            },
+            {
+              id: 'c4b', t: 71.2,
+              text: '配备 3×5.33Msps 高速 ADC、4×PGA 运放、双 CAN-FD、以太网与可选合封 8MB PSRAM，征服高端工控、FOC 电机与数字电源。',
+              speech: '全系配备三路五点三三兆高速 ADC、四路可编程增益运放、双路 CAN FD、以太网及高速 USB，更可选合封八兆内存，以微秒级实时闭环响应，全面征服高端工业控制、FOC 电机驱动、数字电源与高清人机界面。',
+              textEn: '3×5.33Msps ADCs, 4×PGAs, Dual CAN-FD, Ethernet & optional SiP 8MB PSRAM — engineered for FOC motor drives, digital power & HMI.',
+              speechEn: 'Armed with three 5.33-mega-sample ADCs, four programmable gain amplifiers, dual CAN F-D, Ethernet, high-speed USB, and optional 8-megabyte SiP PSRAM, it masters high-end industrial automation, FOC motor drives, digital power, and crisp HMI systems.'
+            }
+          ]
+        },
+        {
+          id: 5, start: 80, end: 92,
+          short: '06 开发生态', shortEn: '06 Ecosystem',
+          label: '06 / 一站式开发者生态', labelEn: '06 / Developer Ecosystem',
+          accent: '#00f0ff',
+          bg: 'hero',
+          cues: [
+            {
+              id: 'c5a', t: 80.1,
+              text: 'GitHub / Gitee 双源一站式文档，无缝适配 Keil、IAR、开源 CMSIS-DAP 及 8 大主流第三方烧录器。',
+              speech: '完善的一站式开发者中心，开源双源同步全套手册、硬件参考设计与 SDK，无缝适配主流编译工具、开源调试器及八大第三方量产烧录生态，助您从原型开发到规模量产快人一步。',
+              textEn: 'Complete developer ecosystem on GitHub & Gitee: Datasheets, HDKs, SDKs, Keil/IAR packs, open-source CMSIS-DAP & 8 programmer partners.',
+              speechEn: 'Backed by our open developer center on GitHub and Gitee, with complete datasheets, hardware reference designs, SDKs, Keil and IAR packs, open-source CMSIS-DAP debuggers, and eight major mass-production programmer partners.'
+            },
+            {
+              id: 'c5b', t: 87.6,
+              text: 'MEGAHUNT 兆讯通用 MCU —— 芯动未来，即刻启航。',
+              speech: '兆讯通用 MCU，芯动未来，即刻启航。',
+              textEn: 'MEGAHUNT General-Purpose MCU — Innovate Without Limits.',
+              speechEn: 'Megahunt General-Purpose MCU. Innovate without limits.'
+            }
+          ]
+        }
+      ];
+
+      // DOM Refs
+      const stage = document.getElementById('stage');
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+      const bgHero = document.getElementById('bgHero');
+      const bgSecurity = document.getElementById('bgSecurity');
+      const bgFlagship = document.getElementById('bgFlagship');
+      const sceneEls = SCENES.map(s => document.getElementById(`scene-${s.id}`));
+      const sceneLabel = document.getElementById('sceneLabel');
+      const hudTime = document.getElementById('hudTime');
+      const timelineTrack = document.getElementById('timelineTrack');
+      const timelineFill = document.getElementById('timelineFill');
+      const timeReadout = document.getElementById('timeReadout');
+      const btnPlay = document.getElementById('btnPlay');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnSound = document.getElementById('btnSound');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const controlDock = document.getElementById('controlDock');
+      const chapterButtonsWrap = document.getElementById('chapterButtons');
+      const transitionFlash = document.getElementById('transitionFlash');
+      const cleanHint = document.getElementById('cleanHint');
+      const startOverlay = document.getElementById('startOverlay');
+      const btnStartFull = document.getElementById('btnStartFull');
+      const btnStartMuted = document.getElementById('btnStartMuted');
+      const btnSplashLang = document.getElementById('btnSplashLang');
+      const btnLang = document.getElementById('btnLang');
+      const hudBrand = document.getElementById('hudBrand');
+      const hudBackLink = document.getElementById('hudBackLink');
+      const splashTitle = document.getElementById('splashTitle');
+      const splashSub = document.getElementById('splashSub');
+
+      // Snapshot original Chinese scene HTML for lossless bilingual toggle
+      const SCENE_HTML_ZH = sceneEls.map(el => el.innerHTML);
+
+      // Flatten all cues in order for Voice-Driven Sync (音画绝对同步)
+      const ALL_CUES = [];
+      SCENES.forEach(sc => {
+        sc.cues.forEach((c, ci) => {
+          const nextCue = sc.cues[ci + 1];
+          const cueEnd = nextCue ? nextCue.t : sc.end;
+          ALL_CUES.push({
+            ...c,
+            sceneIdx: sc.id,
+            start: c.t,
+            end: cueEnd,
+            dur: Math.max(2.0, cueEnd - c.t)
+          });
+        });
+      });
+
+      // Playback State
+      let currentTime = 0;
+      let audioClock = 0;
+      let isPlaying = false;
+      let lastFrameTs = performance.now();
+      let activeSceneIdx = -1;
+      let activeCueIndex = -1;
+      let cueElapsed = 0;
+      let voicePendingAdvance = null;
+      let voiceSpeakDelayTimer = null;
+      let voiceStartGuardTimer = null;
+      let voiceSafetyTimer = null;
+      let currentUtterance = null;
+      let speechToken = 0; // Prevents stale onend callbacks after seek/pause
+      let controlsHidden = false;
+      let warpBoost = 0;
+      let shockwave = { active: false, r: 0, color: '#00f0ff' };
+
+      // Setup chapter ticks & buttons
+      const chapterBtns = [];
+      SCENES.forEach((sc, idx) => {
+        if (idx > 0) {
+          const tick = document.createElement('div');
+          tick.className = 'chapter-tick';
+          tick.style.left = `${(sc.start / DURATION) * 100}%`;
+          timelineTrack.appendChild(tick);
+        }
+        const b = document.createElement('button');
+        b.className = 'ctrl-btn chapter-btn';
+        b.textContent = sc.short;
+        b.addEventListener('click', () => seekTo(sc.start + 0.05));
+        chapterButtonsWrap.appendChild(b);
+        chapterBtns.push(b);
+      });
+
+      // ========================
+      // Bilingual Voice Narration (Chinese + English Web Speech API)
+      // ========================
+      let voiceEnabled = false;
+      let selectedZhVoice = null;
+      let selectedEnVoice = null;
+      let pendingVoiceCueIdx = null;
+
+      function loadBestVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return;
+        const zhMatchers = [
+          v => /zh[-_]?CN/i.test(v.lang) && /Yunxi|Yunyang|Xiaoxiao|Natural|Online/i.test(v.name),
+          v => /zh[-_]?CN/i.test(v.lang) && /Microsoft|Google/i.test(v.name),
+          v => /zh[-_]?CN/i.test(v.lang),
+          v => /^zh/i.test(v.lang)
+        ];
+        for (const m of zhMatchers) {
+          const f = voices.find(m);
+          if (f) { selectedZhVoice = f; break; }
+        }
+        const enMatchers = [
+          v => /en[-_]?US/i.test(v.lang) && /Aria|Guy|Jenny|Christopher|Andrew|Natural|Online/i.test(v.name),
+          v => /en[-_]?(US|GB)/i.test(v.lang) && /Microsoft|Google/i.test(v.name),
+          v => /en[-_]?US/i.test(v.lang),
+          v => /^en/i.test(v.lang)
+        ];
+        for (const m of enMatchers) {
+          const f = voices.find(m);
+          if (f) { selectedEnVoice = f; break; }
+        }
+        if (pendingVoiceCueIdx !== null && isPlaying && voiceEnabled) {
+          const idx = pendingVoiceCueIdx;
+          pendingVoiceCueIdx = null;
+          speakActiveCue(idx);
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        loadBestVoices();
+        window.speechSynthesis.onvoiceschanged = loadBestVoices;
+      }
+
+      function clearVoiceTimers() {
+        if (voicePendingAdvance) {
+          clearTimeout(voicePendingAdvance);
+          voicePendingAdvance = null;
+        }
+        if (voiceSpeakDelayTimer) {
+          clearTimeout(voiceSpeakDelayTimer);
+          voiceSpeakDelayTimer = null;
+        }
+        if (voiceStartGuardTimer) {
+          clearTimeout(voiceStartGuardTimer);
+          voiceStartGuardTimer = null;
+        }
+        if (voiceSafetyTimer) {
+          clearTimeout(voiceSafetyTimer);
+          voiceSafetyTimer = null;
+        }
+      }
+
+      function scheduleCueFallback(cueIdx, myToken) {
+        clearVoiceTimers();
+        const cue = ALL_CUES[cueIdx];
+        if (!cue) return;
+        const remainMs = Math.max(800, (cue.dur - cueElapsed) * 1000);
+        voicePendingAdvance = setTimeout(() => {
+          if (myToken === speechToken && isPlaying && activeCueIndex === cueIdx) {
+            goToCue((cueIdx + 1) % ALL_CUES.length);
+          }
+        }, remainMs);
+      }
+
+      function speakActiveCue(cueIdx) {
+        clearVoiceTimers();
+        if (!voiceEnabled || !('speechSynthesis' in window) || !isPlaying) return;
+        const cue = ALL_CUES[cueIdx];
+        if (!cue) return;
+
+        // Wait briefly for browser TTS voice list on initial load so cue 0 uses the same natural voice
+        if (!window.speechSynthesis.getVoices().length && pendingVoiceCueIdx === null) {
+          pendingVoiceCueIdx = cueIdx;
+          voiceSpeakDelayTimer = setTimeout(() => {
+            if (pendingVoiceCueIdx === cueIdx && isPlaying && voiceEnabled) {
+              pendingVoiceCueIdx = null;
+              loadBestVoices();
+              speakActiveCue(cueIdx);
+            }
+          }, 500);
+          return;
+        }
+        pendingVoiceCueIdx = null;
+        loadBestVoices();
+
+        speechToken++;
+        const myToken = speechToken;
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        if (wasBusy) window.speechSynthesis.cancel();
+
+        const startSpeak = () => {
+          if (myToken !== speechToken || !isPlaying || !voiceEnabled) return;
+          const isEn = currentLang === 'en';
+          const speechStr = isEn ? cue.speechEn : cue.speech;
+          const utter = new SpeechSynthesisUtterance(speechStr);
+          currentUtterance = utter;
+          utter.lang = isEn ? 'en-US' : 'zh-CN';
+          if (isEn && selectedEnVoice) utter.voice = selectedEnVoice;
+          if (!isEn && selectedZhVoice) utter.voice = selectedZhVoice;
+          utter.rate = isEn ? 1.02 : 1.08;
+          utter.pitch = 0.96;
+          utter.volume = 1.0;
+
+          let started = false;
+          // Guard if browser blocks autoplay speech or TTS engine hangs before onstart
+          voiceStartGuardTimer = setTimeout(() => {
+            if (!started && myToken === speechToken && isPlaying && voiceEnabled && activeCueIndex === cueIdx) {
+              scheduleCueFallback(cueIdx, myToken);
+            }
+          }, 4500);
+
+          // Safety fallback in case browser speech engine drops onend
+          const safetyMs = Math.max(9000, speechStr.length * (isEn ? 130 : 420));
+          voiceSafetyTimer = setTimeout(() => {
+            if (myToken === speechToken && isPlaying && voiceEnabled && activeCueIndex === cueIdx) {
+              goToCue((cueIdx + 1) % ALL_CUES.length);
+            }
+          }, safetyMs);
+
+          utter.onstart = () => {
+            started = true;
+            if (voiceStartGuardTimer) {
+              clearTimeout(voiceStartGuardTimer);
+              voiceStartGuardTimer = null;
+            }
+            if (voicePendingAdvance) {
+              clearTimeout(voicePendingAdvance);
+              voicePendingAdvance = null;
+            }
+          };
+
+          utter.onend = () => {
+            clearVoiceTimers();
+            if (myToken !== speechToken || !isPlaying || !voiceEnabled) return;
+            const nextIdx = (cueIdx + 1) % ALL_CUES.length;
+            const isSceneChange = ALL_CUES[nextIdx].sceneIdx !== cue.sceneIdx;
+            voicePendingAdvance = setTimeout(() => {
+              if (myToken === speechToken && isPlaying && voiceEnabled) {
+                goToCue(nextIdx);
+              }
+            }, isSceneChange ? 380 : 200);
+          };
+
+          utter.onerror = (ev) => {
+            if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+            if (myToken === speechToken && isPlaying && activeCueIndex === cueIdx) {
+              scheduleCueFallback(cueIdx, myToken);
+            }
+          };
+
+          window.speechSynthesis.speak(utter);
+        };
+
+        if (wasBusy) {
+          voiceSpeakDelayTimer = setTimeout(startSpeak, 45);
+        } else {
+          startSpeak();
+        }
+      }
+
+      function refreshControlLabels() {
+        const ui = UI_TEXT[currentLang];
+        document.title = ui.docTitle;
+        hudBrand.textContent = ui.hudBrand;
+        if (hudBackLink) {
+          if (isEmbed) {
+            hudBackLink.style.display = 'none';
+          } else {
+            hudBackLink.textContent = ui.hudBack;
+          }
+        }
+        splashTitle.textContent = ui.splashTitle;
+        splashSub.textContent = ui.splashSub;
+        btnStartFull.textContent = ui.btnStartFull;
+        btnStartMuted.textContent = ui.btnStartMuted;
+        btnSplashLang.textContent = ui.btnSplashLang;
+        btnLang.textContent = ui.btnLang;
+        btnPlay.textContent = isPlaying ? ui.pause : ui.play;
+        btnRestart.textContent = ui.restart;
+        const soundOn = voiceEnabled || audioEnabled;
+        btnSound.textContent = soundOn ? ui.soundOn : ui.soundOff;
+        btnSound.classList.toggle('active-btn', soundOn);
+        btnFullscreen.textContent = ui.fullscreen;
+        cleanHint.textContent = ui.cleanHint;
+
+        SCENES.forEach((sc, idx) => {
+          chapterBtns[idx].textContent = currentLang === 'en' ? sc.shortEn : sc.short;
+        });
+        if (activeSceneIdx >= 0) {
+          const sc = SCENES[activeSceneIdx];
+          sceneLabel.textContent = currentLang === 'en' ? sc.labelEn : sc.label;
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+        sceneEls.forEach((el, idx) => {
+          el.innerHTML = lang === 'en' ? SCENE_HTML_EN[idx] : SCENE_HTML_ZH[idx];
+        });
+        refreshControlLabels();
+        if (voiceEnabled && isPlaying) {
+          speakActiveCue(Math.max(0, activeCueIndex));
+        }
+      }
+
+      btnSplashLang.addEventListener('click', () => applyLanguage(currentLang === 'zh' ? 'en' : 'zh'));
+      btnLang.addEventListener('click', () => applyLanguage(currentLang === 'zh' ? 'en' : 'zh'));
+
+      function setVoiceEnabled(on) {
+        voiceEnabled = on;
+        refreshControlLabels();
+        clearVoiceTimers();
+        speechToken++;
+        if (!voiceEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        } else if (voiceEnabled && isPlaying) {
+          speakActiveCue(Math.max(0, activeCueIndex));
+        }
+      }
+
+      // ========================
+      // Procedural Web Audio Sci-Fi Soundtrack
+      // ========================
+      let audioCtx = null;
+      let audioEnabled = false;
+      let masterGain = null;
+      let lastBeatStep = -1;
+
+      function initAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.12; // Clean melodic synth only, no low-frequency hum
+        masterGain.connect(audioCtx.destination);
+      }
+
+      function setAudioEnabled(on) {
+        if (on) initAudio();
+        audioEnabled = on;
+        if (audioCtx) {
+          if (audioEnabled && isPlaying) {
+            audioCtx.resume();
+            masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.1);
+          } else {
+            masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+          }
+        }
+        refreshControlLabels();
+      }
+
+      btnSound.addEventListener('click', () => {
+        const nextOn = !(voiceEnabled || audioEnabled);
+        setAudioEnabled(nextOn);
+        setVoiceEnabled(nextOn);
+      });
+
+      function playTransitionWhoosh(isClimax = false) {
+        if (!audioEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isClimax ? 280 : 180, now);
+        osc.frequency.exponentialRampToValueAtTime(isClimax ? 920 : 560, now + 0.32);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.2, now + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+
+      function playPulseNote(step, sceneIdx) {
+        if (!audioEnabled || !audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+        const scales = [
+          [220, 261.63, 329.63, 440],
+          [220, 293.66, 329.63, 392],
+          [246.94, 293.66, 369.99, 440],
+          [261.63, 329.63, 392, 523.25],
+          [293.66, 369.99, 440, 587.33],
+          [220, 261.63, 329.63, 440]
+        ];
+        const scale = scales[sceneIdx] || scales[0];
+        const freq = scale[step % scale.length];
+
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = sceneIdx === 4 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.08, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      // ========================
+      // Upgraded Canvas FX Engine
+      // ========================
+      let W = 1280, H = 720, DPR = 1;
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // 3D Starfield / Warp Data Streaks
+      const stars = Array.from({ length: 110 }, () => ({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random()
+      }));
+
+      // PCB Glow Traces
+      const traces = [];
+      for (let i = 0; i < 28; i++) {
+        let x = Math.random(), y = Math.random();
+        const pts = [{ x, y }];
+        for (let s = 0; s < 3; s++) {
+          const d = Math.floor(Math.random() * 4);
+          const l = 0.07 + Math.random() * 0.15;
+          if (d === 0) x += l; else if (d === 1) x -= l; else if (d === 2) y += l; else y -= l;
+          x = Math.max(0.03, Math.min(0.97, x));
+          y = Math.max(0.05, Math.min(0.95, y));
+          pts.push({ x, y });
+        }
+        traces.push({ pts, speed: 0.2 + Math.random() * 0.35, offset: Math.random(), gold: Math.random() > 0.65 });
+      }
+
+      function drawFX(t, sceneIdx, localT) {
+        ctx.clearRect(0, 0, W, H);
+        const rgb = sceneIdx === 3 ? '192, 132, 252' : (sceneIdx === 4 ? '245, 158, 11' : '0, 240, 255');
+
+        // 1. 3D Warp-Speed Data Streaks
+        const speed = 0.004 + warpBoost * 0.045;
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        stars.forEach(st => {
+          st.z -= speed;
+          if (st.z <= 0.02) {
+            st.x = (Math.random() - 0.5) * 2;
+            st.y = (Math.random() - 0.5) * 2;
+            st.z = 1;
+          }
+          const sx = (st.x / st.z) * W * 0.52;
+          const sy = (st.y / st.z) * H * 0.52;
+          const prevZ = Math.min(1, st.z + speed * (2.5 + warpBoost * 10));
+          const px = (st.x / prevZ) * W * 0.52;
+          const py = (st.y / prevZ) * H * 0.52;
+          const alpha = (1 - st.z) * (0.35 + warpBoost * 0.55);
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+          ctx.lineWidth = (1 - st.z) * (1.8 + warpBoost * 2.5);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 2. Luminous PCB Data Packets
+        traces.forEach(tr => {
+          ctx.beginPath();
+          tr.pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x * W, p.y * H);
+            else ctx.lineTo(p.x * W, p.y * H);
+          });
+          ctx.strokeStyle = `rgba(${rgb}, 0.08)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          const prog = (t * tr.speed + tr.offset) % 1;
+          const segs = tr.pts.length - 1;
+          const sf = prog * segs;
+          const si = Math.min(segs - 1, Math.floor(sf));
+          const lp = sf - si;
+          const a = tr.pts[si], b = tr.pts[si + 1];
+          const px = (a.x + (b.x - a.x) * lp) * W;
+          const py = (a.y + (b.y - a.y) * lp) * H;
+          const pktRgb = tr.gold ? '245, 158, 11' : rgb;
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, 14);
+          glow.addColorStop(0, `rgba(${pktRgb}, 0.95)`);
+          glow.addColorStop(0.4, `rgba(${pktRgb}, 0.32)`);
+          glow.addColorStop(1, `rgba(${pktRgb}, 0)`);
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 3. Expanding Transition Shockwave Ring
+        if (shockwave.active) {
+          shockwave.r += W * 0.028;
+          const alpha = Math.max(0, 1 - shockwave.r / (W * 0.85));
+          ctx.save();
+          ctx.strokeStyle = shockwave.color;
+          ctx.globalAlpha = alpha * 0.7;
+          ctx.lineWidth = 3 + alpha * 6;
+          ctx.beginPath();
+          ctx.arc(W * 0.5, H * 0.5, shockwave.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          if (alpha <= 0.01) shockwave.active = false;
+        }
+
+        // 4. Scene-Specific Overlays
+        if (sceneIdx === 0) {
+          // Sweeping laser scanline + holographic ring
+          if (localT < 2.6) {
+            const sy = (localT / 2.6) * H;
+            const lg = ctx.createLinearGradient(0, sy - 35, 0, sy + 35);
+            lg.addColorStop(0, 'rgba(0,240,255,0)');
+            lg.addColorStop(0.5, 'rgba(0,240,255,0.55)');
+            lg.addColorStop(1, 'rgba(0,240,255,0)');
+            ctx.fillStyle = lg;
+            ctx.fillRect(0, sy - 35, W, 70);
+          }
+          const cx = W * 0.5, cy = H * 0.5;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 0.22);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([18, 12]);
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.min(W, H) * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (sceneIdx === 2) {
+          // Live DSP FFT bars at bottom-right
+          const bx = W * 0.54, by = H * 0.84, bw = W * 0.4;
+          for (let i = 0; i < 28; i++) {
+            const amp = (Math.sin(t * 6 + i * 0.45) * 0.5 + 0.5) * (Math.cos(t * 2.5 + i * 0.25) * 0.4 + 0.6);
+            const bh = 10 + amp * H * 0.12;
+            ctx.fillStyle = `rgba(0, 240, 255, ${0.18 + amp * 0.28})`;
+            ctx.fillRect(bx + (i / 28) * bw, by - bh, (bw / 28) * 0.62, bh);
+          }
+        } else if (sceneIdx === 3) {
+          drawPLIOVisual(t, localT);
+        } else if (sceneIdx === 4) {
+          drawFlagshipCCMVisual(t);
+        } else if (sceneIdx === 5) {
+          // Converging volumetric rays
+          const cx = W * 0.5, cy = H * 0.34;
+          for (let i = 0; i < 14; i++) {
+            const ang = (Math.PI * 2 * i) / 14 + t * 0.14;
+            const x2 = cx + Math.cos(ang) * W * 0.55;
+            const y2 = cy + Math.sin(ang) * H * 0.55;
+            const rg = ctx.createLinearGradient(cx, cy, x2, y2);
+            rg.addColorStop(0, 'rgba(0, 240, 255, 0.26)');
+            rg.addColorStop(1, 'rgba(0, 240, 255, 0)');
+            ctx.strokeStyle = rg;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+        }
+
+        // 5. Subtle Live Audio / Voice Visualizer Bar along top-right or bottom edge
+        if ((audioEnabled || voiceEnabled) && isPlaying) {
+          const bars = 24;
+          const startX = W * 0.5 - (bars * 6) / 2;
+          const baseY = H * 0.048;
+          for (let i = 0; i < bars; i++) {
+            const h = 3 + (Math.sin(t * 11 + i * 0.7) * 0.5 + 0.5) * 11;
+            ctx.fillStyle = `rgba(${rgb}, 0.65)`;
+            ctx.fillRect(startX + i * 6, baseY - h / 2, 3, h);
+          }
+        }
+      }
+
+      function drawPLIOVisual(t, localT) {
+        const cx = W * 0.74, cy = H * 0.50;
+        const boxW = W * 0.37, boxH = H * 0.55;
+        const left = cx - boxW / 2, top = cy - boxH / 2;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 8, 32, 0.76)';
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, left, top, boxW, boxH, 16);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#f3e8ff';
+        ctx.font = `700 ${Math.round(W * 0.0115)}px Consolas, sans-serif`;
+        ctx.fillText('PLIO ENGINE · LIVE PROGRAMMABLE TIMING', left + 18, top + 28);
+
+        const modes = ['MODE 1: QSPI / HIGH-SPEED SERIAL', 'MODE 2: RGB DISPLAY TIMING', 'MODE 3: MOTOR ENCODER QUADRATURE', 'MODE 4: CUSTOM PRIVATE PROTOCOL'];
+        const modeIdx = Math.floor(localT / 2.5) % modes.length;
+        ctx.fillStyle = '#c084fc';
+        ctx.font = `600 ${Math.round(W * 0.0102)}px Consolas, sans-serif`;
+        ctx.fillText(modes[modeIdx], left + 18, top + 50);
+
+        const chNames = ['PLIO0_CH0', 'PLIO0_CH1', 'PLIO1_CH0', 'PLIO1_CH1'];
+        const chColors = ['#c084fc', '#00f0ff', '#38bdf8', '#f59e0b'];
+        const waveW = boxW - 36, startX = left + 18;
+
+        for (let c = 0; c < 4; c++) {
+          const baseY = top + 92 + c * ((boxH - 125) / 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.62)';
+          ctx.font = `600 ${Math.round(W * 0.0088)}px Consolas, monospace`;
+          ctx.fillText(chNames[c], startX, baseY - 12);
+
+          ctx.beginPath();
+          ctx.strokeStyle = chColors[c];
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = chColors[c];
+          ctx.shadowBlur = 12;
+
+          const freq = (modeIdx + 1.5) * (c === 0 ? 4 : c === 1 ? 2 : 3);
+          const steps = 64, amp = 14;
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const px = startX + u * waveW;
+            const phase = u * freq * Math.PI * 2 - t * (4.5 + c);
+            const duty = modeIdx === 2 ? (c % 2 === 0 ? 0.5 : 0.25) : 0.5;
+            const val = ((phase % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) < Math.PI * 2 * duty ? -amp : amp;
+            const py = baseY + val * 0.65;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+
+      function drawFlagshipCCMVisual(t) {
+        const cx = W * 0.74, cy = H * 0.50;
+        const boxW = W * 0.37, boxH = H * 0.56;
+        const left = cx - boxW / 2, top = cy - boxH / 2;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(12, 14, 28, 0.78)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.58)';
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, left, top, boxW, boxH, 16);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 ${Math.round(W * 0.0112)}px Consolas, sans-serif`;
+        ctx.fillText('CCM ZERO-WAIT ARCHITECTURE · 240 MHz', left + 18, top + 28);
+
+        const coreX = left + boxW * 0.68, coreY = top + 54, coreW = boxW * 0.26, coreH = 92;
+        const ccmX = left + 20, ccmY = top + 54, ccmW = boxW * 0.30, ccmH = 40;
+        const sramX = left + 20, sramY = top + 106, sramW = boxW * 0.30, sramH = 40;
+
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.24)';
+        ctx.strokeStyle = '#f59e0b';
+        roundRect(ctx, ccmX, ccmY, ccmW, ccmH, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 ${Math.round(W * 0.0092)}px Consolas, sans-serif`;
+        ctx.fillText('CCM 128KB', ccmX + 10, ccmY + 24);
+
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+        ctx.strokeStyle = '#3b82f6';
+        roundRect(ctx, sramX, sramY, sramW, sramH, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bfdbfe';
+        ctx.fillText('SRAM + DMA', sramX + 10, sramY + 24);
+
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+        ctx.strokeStyle = '#00f0ff';
+        roundRect(ctx, coreX, coreY, coreW, coreH, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('Cortex-M4F', coreX + 10, coreY + 42);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('240 MHz', coreX + 10, coreY + 62);
+
+        const laneY1 = ccmY + ccmH / 2;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(ccmX + ccmW, laneY1);
+        ctx.lineTo(coreX, laneY1);
+        ctx.stroke();
+
+        for (let i = 0; i < 4; i++) {
+          const p = (t * 2.4 + i * 0.25) % 1;
+          const px = ccmX + ccmW + p * (coreX - (ccmX + ccmW));
+          ctx.fillStyle = '#fde68a';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(px, laneY1, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        const laneY2 = sramY + sramH / 2;
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sramX + sramW, laneY2);
+        ctx.lineTo(coreX, laneY2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `600 ${Math.round(W * 0.0082)}px PingFang SC, sans-serif`;
+        ctx.fillText(currentLang === 'en' ? '0-WAIT EXPRESS BUS' : '0-WAIT 独立高速总线', ccmX + ccmW + 6, laneY1 - 9);
+
+        // 3-Phase FOC Loop Waveforms
+        const waveTop = top + 172;
+        const waveH = boxH - 194;
+        const waveMid = waveTop + waveH * 0.55;
+        const waveW = boxW - 36, startX = left + 18;
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = `700 ${Math.round(W * 0.0094)}px Consolas, sans-serif`;
+        ctx.fillText('3-PHASE FOC LOOP · 3×5.33Msps ADC REAL-TIME', startX, waveTop + 14);
+
+        [
+          { off: 0, color: '#00f0ff' },
+          { off: (Math.PI * 2) / 3, color: '#f59e0b' },
+          { off: (Math.PI * 4) / 3, color: '#10b981' }
+        ].forEach(ph => {
+          ctx.beginPath();
+          ctx.strokeStyle = ph.color;
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = ph.color;
+          ctx.shadowBlur = 10;
+          for (let i = 0; i <= 80; i++) {
+            const u = i / 80;
+            const px = startX + u * waveW;
+            const py = waveMid + Math.sin(u * Math.PI * 4 - t * 5.6 + ph.off) * (waveH * 0.34);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // ========================
+      // 3D Chip Backdrop Switcher
+      // ========================
+      function updateBackdrop(bgMode) {
+        [bgHero, bgSecurity, bgFlagship].forEach(el => {
+          el.classList.remove('show', 'dim', 'plio-tint', 'flagship-hero');
+        });
+        if (bgMode === 'hero') bgHero.classList.add('show');
+        else if (bgMode === 'hero-dim') bgHero.classList.add('dim');
+        else if (bgMode === 'security') bgSecurity.classList.add('show');
+        else if (bgMode === 'plio') bgHero.classList.add('plio-tint');
+        else if (bgMode === 'flagship') bgFlagship.classList.add('flagship-hero');
+      }
+
+      // ========================
+      // Timeline & Scene Engine
+      // ========================
+      function getSceneIndex(t) {
+        for (let i = 0; i < SCENES.length; i++) {
+          if (t >= SCENES[i].start && t < SCENES[i].end) return i;
+        }
+        return SCENES.length - 1;
+      }
+
+      function triggerTransitionFX(color, isClimax) {
+        warpBoost = 1.0;
+        shockwave = { active: true, r: 20, color };
+        transitionFlash.style.background = `radial-gradient(circle at center, ${color}55, rgba(2,5,14,0))`;
+        transitionFlash.style.opacity = '1';
+        setTimeout(() => { transitionFlash.style.opacity = '0'; }, 220);
+        playTransitionWhoosh(isClimax);
+      }
+
+      function getCueIndexByTime(t) {
+        for (let i = ALL_CUES.length - 1; i >= 0; i--) {
+          if (t >= ALL_CUES[i].start) return i;
+        }
+        return 0;
+      }
+
+      function applyCueVisuals(cueIdx) {
+        const cue = ALL_CUES[cueIdx] || ALL_CUES[0];
+        const idx = cue.sceneIdx;
+        if (idx !== activeSceneIdx) {
+          if (activeSceneIdx >= 0) {
+            sceneEls[activeSceneIdx].classList.remove('active');
+            sceneEls[activeSceneIdx].classList.add('exiting');
+            const prevIdx = activeSceneIdx;
+            setTimeout(() => sceneEls[prevIdx].classList.remove('exiting'), 800);
+            triggerTransitionFX(SCENES[idx].accent, idx === 4);
+          }
+          activeSceneIdx = idx;
+          sceneEls[idx].classList.add('active');
+          sceneLabel.textContent = currentLang === 'en' ? SCENES[idx].labelEn : SCENES[idx].label;
+          updateBackdrop(SCENES[idx].bg);
+          chapterBtns.forEach((b, bi) => b.classList.toggle('active-btn', bi === idx));
+        }
+      }
+
+      function goToCue(cueIdx) {
+        activeCueIndex = cueIdx;
+        cueElapsed = 0;
+        currentTime = ALL_CUES[cueIdx].start;
+        applyCueVisuals(cueIdx);
+        updateProgressUI(currentTime);
+        if (voiceEnabled && isPlaying) {
+          speakActiveCue(cueIdx);
+        }
+      }
+
+      function updateProgressUI(t) {
+        timelineFill.style.width = `${(t / DURATION) * 100}%`;
+        timeReadout.textContent = `${t.toFixed(1).padStart(4, '0')}s / 92.0s`;
+        const mm = String(Math.floor(t / 60)).padStart(2, '0');
+        const ss = String(Math.floor(t % 60)).padStart(2, '0');
+        hudTime.textContent = `${mm}:${ss} / 01:32`;
+      }
+
+      function seekTo(sec) {
+        const clamped = Math.max(0, Math.min(DURATION - 0.01, sec));
+        const cueIdx = getCueIndexByTime(clamped);
+        clearVoiceTimers();
+        speechToken++;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        goToCue(cueIdx);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
+        lastFrameTs = now;
+
+        if (isPlaying) {
+          audioClock += dt;
+          if (voiceEnabled && 'speechSynthesis' in window) {
+            // Voice-driven sync: hold inside current cue until utter.onend advances it
+            const cue = ALL_CUES[Math.max(0, activeCueIndex)];
+            cueElapsed += dt;
+            const estSpeechSec = currentLang === 'en'
+              ? cue.speechEn.split(/\s+/).length * 0.36
+              : cue.speech.length * 0.22;
+            const estDur = Math.max(cue.dur, estSpeechSec);
+            const frac = Math.min(0.96, cueElapsed / estDur);
+            currentTime = cue.start + frac * cue.dur;
+          } else {
+            // Muted / time-driven mode
+            currentTime += dt;
+            if (currentTime >= DURATION) currentTime = 0;
+            const targetCue = getCueIndexByTime(currentTime);
+            if (targetCue !== activeCueIndex) {
+              activeCueIndex = targetCue;
+              applyCueVisuals(targetCue);
+            }
+          }
+
+          const beatStep = Math.floor(audioClock / 0.375);
+          if (beatStep !== lastBeatStep) {
+            lastBeatStep = beatStep;
+            playPulseNote(beatStep, activeSceneIdx);
+          }
+        }
+
+        // Decay warp boost smoothly
+        warpBoost = Math.max(0, warpBoost - dt * 1.6);
+
+        updateProgressUI(currentTime);
+
+        const sc = SCENES[activeSceneIdx] || SCENES[0];
+        const localT = Math.max(0, currentTime - sc.start);
+        drawFX(now / 1000, activeSceneIdx, localT);
+
+        requestAnimationFrame(tick);
+      }
+
+      // Splash Launch Buttons
+      function startFullExperience() {
+        startOverlay.classList.add('dismissed');
+        isPlaying = true;
+        btnPlay.classList.add('active-btn');
+        setAudioEnabled(true);
+        voiceEnabled = true;
+        refreshControlLabels();
+        goToCue(0);
+      }
+
+      btnStartFull.addEventListener('click', startFullExperience);
+
+      function stopAllPlayback() {
+        isPlaying = false;
+        clearVoiceTimers();
+        speechToken++;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        setAudioEnabled(false);
+      }
+
+      if (isEmbed) {
+        if (hudBackLink) {
+          hudBackLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            stopAllPlayback();
+            window.parent?.postMessage({ type: 'close-promo-modal' }, '*');
+          });
+        }
+        document.addEventListener('click', (e) => {
+          const link = e.target.closest?.('.outro-url');
+          if (link) {
+            e.preventDefault();
+            stopAllPlayback();
+            window.parent?.postMessage({ type: 'close-promo-modal' }, '*');
+          }
+        });
+        window.addEventListener('message', (e) => {
+          if (e.data && e.data.type === 'stop-promo') {
+            stopAllPlayback();
+          }
+        });
+      }
+
+      // Resume Web Audio on first user interaction if browser suspended autoplay
+      document.addEventListener('pointerdown', () => {
+        if (isPlaying && audioEnabled && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume?.();
+        }
+      }, { passive: true });
+
+      btnStartMuted.addEventListener('click', () => {
+        startOverlay.classList.add('dismissed');
+        isPlaying = true;
+        btnPlay.classList.add('active-btn');
+        refreshControlLabels();
+        goToCue(0);
+      });
+
+      // Controls
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        btnPlay.classList.toggle('active-btn', isPlaying);
+        refreshControlLabels();
+        if (!isPlaying) {
+          clearVoiceTimers();
+          if ('speechSynthesis' in window) window.speechSynthesis.pause();
+          if (audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        } else {
+          if (audioCtx && audioEnabled) {
+            audioCtx.resume();
+            masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.08);
+          }
+          if (voiceEnabled && 'speechSynthesis' in window) {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            } else {
+              speakActiveCue(Math.max(0, activeCueIndex));
+            }
+          }
+        }
+      }
+
+      btnPlay.addEventListener('click', togglePlay);
+      btnRestart.addEventListener('click', () => {
+        isPlaying = true;
+        btnPlay.classList.add('active-btn');
+        refreshControlLabels();
+        goToCue(0);
+      });
+
+      function toggleControlsHidden() {
+        controlsHidden = !controlsHidden;
+        controlDock.classList.toggle('hidden', controlsHidden);
+        if (controlsHidden) {
+          cleanHint.classList.add('show');
+          setTimeout(() => cleanHint.classList.remove('show'), 2200);
+        }
+      }
+
+      window.addEventListener('pagehide', stopAllPlayback);
+      window.addEventListener('beforeunload', stopAllPlayback);
+
+      btnFullscreen.addEventListener('click', () => {
+        if (isEmbed && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'toggle-promo-fullscreen' }, '*');
+          return;
+        }
+        if (!document.fullscreenElement) {
+          (stage.requestFullscreen || stage.webkitRequestFullscreen)?.call(stage);
+        } else {
+          (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+        }
+      });
+
+      timelineTrack.addEventListener('click', (e) => {
+        const rect = timelineTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekTo(ratio * DURATION);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isEmbed && !document.fullscreenElement) {
+          e.preventDefault();
+          stopAllPlayback();
+          window.parent?.postMessage({ type: 'close-promo-modal' }, '*');
+          return;
+        }
+        if (!startOverlay.classList.contains('dismissed') && e.code === 'Space') {
+          e.preventDefault();
+          btnStartFull.click();
+          return;
+        }
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        else if (e.key === 'h' || e.key === 'H') toggleControlsHidden();
+        else if (e.key === 'f' || e.key === 'F') btnFullscreen.click();
+        else if (e.key === 'ArrowRight') seekTo(currentTime + 3);
+        else if (e.key === 'ArrowLeft') seekTo(currentTime - 3);
+      });
+
+      // Initialize first frame & language
+      activeCueIndex = 0;
+      if (currentLang === 'en') {
+        applyLanguage('en');
+      } else {
+        refreshControlLabels();
+      }
+      applyCueVisuals(0);
+      updateProgressUI(0);
+      if (autoStart) {
+        startOverlay.style.transition = 'none';
+        startFullExperience();
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
