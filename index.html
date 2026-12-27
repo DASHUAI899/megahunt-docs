@@ -2306,6 +2306,7 @@
       </div>
     </div>
     <div class="promo-mobile-tip" id="promoMobileTip">💡 横屏观看可获得更佳全屏视听体验</div>
+    <audio id="promoHostAudio" preload="none" playsinline></audio>
   </div>
 
   <!-- 芯片系列核心技术特性通用详情弹窗（数据驱动，配置在 chips.js featureModal） -->
@@ -3743,35 +3744,141 @@
       $("promoMobFs").textContent = isEn ? "⛶ Full" : "⛶ 全屏";
     }
 
+    const PROMO_AUDIO_META = {
+      zh: { src: "./assets/promo-zh.mp3", duration: 201.05 },
+      en: { src: "./assets/promo-en.mp3", duration: 187.96 },
+    };
+    let promoLang = "zh";
+    let promoSyncRaf = null;
+
+    function syncHostAudioLoop() {
+      const modal = $("promoPlayerModal");
+      if (!modal || modal.classList.contains("hidden")) {
+        promoSyncRaf = null;
+        return;
+      }
+      const audio = $("promoHostAudio");
+      const frame = $("promoPlayerFrame");
+      const meta = PROMO_AUDIO_META[promoLang] || PROMO_AUDIO_META.zh;
+      try {
+        frame.contentWindow?.postMessage({
+          type: "host-sync",
+          currentTime: audio.currentTime || 0,
+          duration: (Number.isFinite(audio.duration) && audio.duration > 1) ? audio.duration : meta.duration,
+          isPlaying: !audio.paused,
+          muted: audio.muted,
+          lang: promoLang,
+        }, "*");
+      } catch (_) {}
+      promoSyncRaf = requestAnimationFrame(syncHostAudioLoop);
+    }
+
+    function promoHostTogglePlay() {
+      const audio = $("promoHostAudio");
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+      updatePromoMobileBar({ isPlaying: !audio.paused, soundOn: !audio.muted, lang: promoLang });
+    }
+
+    function promoHostRestart() {
+      const audio = $("promoHostAudio");
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      updatePromoMobileBar({ isPlaying: true, soundOn: !audio.muted, lang: promoLang });
+    }
+
+    function promoHostToggleSound() {
+      const audio = $("promoHostAudio");
+      audio.muted = !audio.muted;
+      if (!audio.muted && audio.paused) {
+        audio.play().catch(() => {});
+      }
+      updatePromoMobileBar({ isPlaying: !audio.paused, soundOn: !audio.muted, lang: promoLang });
+    }
+
+    function promoHostSetLang(nextLang) {
+      const targetLang = nextLang === "en" ? "en" : "zh";
+      if (targetLang === promoLang) return;
+      const audio = $("promoHostAudio");
+      const oldMeta = PROMO_AUDIO_META[promoLang] || PROMO_AUDIO_META.zh;
+      const newMeta = PROMO_AUDIO_META[targetLang] || PROMO_AUDIO_META.zh;
+      const ratio = Math.max(0, Math.min(0.99, (audio.currentTime || 0) / oldMeta.duration));
+      const wasPlaying = !audio.paused;
+      promoLang = targetLang;
+      audio.src = newMeta.src;
+      audio.load();
+      audio.addEventListener("loadedmetadata", () => {
+        audio.currentTime = ratio * (audio.duration || newMeta.duration);
+        if (wasPlaying) audio.play().catch(() => {});
+      }, { once: true });
+      if (wasPlaying) audio.play().catch(() => {});
+      updatePromoMobileBar({ isPlaying: wasPlaying, soundOn: !audio.muted, lang: promoLang });
+    }
+
+    function promoHostSeek(sec) {
+      const audio = $("promoHostAudio");
+      const meta = PROMO_AUDIO_META[promoLang] || PROMO_AUDIO_META.zh;
+      const dur = (Number.isFinite(audio.duration) && audio.duration > 1) ? audio.duration : meta.duration;
+      audio.currentTime = Math.max(0, Math.min(dur - 0.1, Number(sec) || 0));
+    }
+
     function openPromoPlayer() {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const modal = $("promoPlayerModal");
       const frame = $("promoPlayerFrame");
+      const audio = $("promoHostAudio");
+      promoLang = state.lang === "en" ? "en" : "zh";
+      const meta = PROMO_AUDIO_META[promoLang];
+
+      // Start MP3 synchronously inside user click handler for instant iOS/WeChat audio!
+      audio.muted = false;
+      audio.src = meta.src;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+
       const mobileHost = isCompactPromoViewport() ? "&mobilehost=1" : "";
-      frame.src = `./megahunt-mcu-promo.html?lang=${state.lang}&autoplay=1&embed=1${mobileHost}`;
+      frame.src = `./megahunt-mcu-promo.html?lang=${promoLang}&autoplay=1&embed=1&hostaudio=1${mobileHost}`;
       modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
-      updatePromoMobileBar({ isPlaying: true, soundOn: true, lang: state.lang });
+      updatePromoMobileBar({ isPlaying: true, soundOn: true, lang: promoLang });
       requestAnimationFrame(syncPromoFrameScale);
-      trackEvent("promo-film-open", { source: "promo-banner", lang: state.lang });
+      if (promoSyncRaf) cancelAnimationFrame(promoSyncRaf);
+      promoSyncRaf = requestAnimationFrame(syncHostAudioLoop);
+      trackEvent("promo-film-open", { source: "promo-banner", lang: promoLang });
     }
 
     function closePromoPlayer() {
       const modal = $("promoPlayerModal");
       if (modal.classList.contains("hidden")) return;
+      if (promoSyncRaf) {
+        cancelAnimationFrame(promoSyncRaf);
+        promoSyncRaf = null;
+      }
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch?.(() => {});
       }
       modal.classList.remove("is-pseudo-fs");
+      const audio = $("promoHostAudio");
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeAttribute("src");
+      audio.load();
       const frame = $("promoPlayerFrame");
       try {
         frame.contentWindow?.postMessage({ type: "stop-promo" }, "*");
       } catch (_) {}
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       frame.src = "about:blank";
       modal.classList.add("hidden");
       document.body.style.overflow = "";
     }
+
+    $("promoHostAudio").addEventListener("ended", () => {
+      const audio = $("promoHostAudio");
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    });
 
     function togglePromoFullscreen() {
       const modal = $("promoPlayerModal");
@@ -3795,10 +3902,10 @@
 
     $("promoBannerCta").addEventListener("click", openPromoPlayer);
     $("promoPlayerClose").addEventListener("click", closePromoPlayer);
-    $("promoMobPlay").addEventListener("click", () => sendPromoCmd("togglePlay"));
-    $("promoMobRestart").addEventListener("click", () => sendPromoCmd("restart"));
-    $("promoMobSound").addEventListener("click", () => sendPromoCmd("toggleSound"));
-    $("promoMobLang").addEventListener("click", () => sendPromoCmd("toggleLang"));
+    $("promoMobPlay").addEventListener("click", promoHostTogglePlay);
+    $("promoMobRestart").addEventListener("click", promoHostRestart);
+    $("promoMobSound").addEventListener("click", promoHostToggleSound);
+    $("promoMobLang").addEventListener("click", () => promoHostSetLang(promoLang === "zh" ? "en" : "zh"));
     $("promoMobFs").addEventListener("click", togglePromoFullscreen);
     window.addEventListener("resize", syncPromoFrameScale);
     document.addEventListener("fullscreenchange", () => requestAnimationFrame(syncPromoFrameScale));
@@ -3816,6 +3923,16 @@
         closePromoPlayer();
       } else if (e.data.type === "toggle-promo-fullscreen") {
         togglePromoFullscreen();
+      } else if (e.data.type === "host-toggle-play") {
+        promoHostTogglePlay();
+      } else if (e.data.type === "host-restart") {
+        promoHostRestart();
+      } else if (e.data.type === "host-toggle-sound") {
+        promoHostToggleSound();
+      } else if (e.data.type === "host-set-lang") {
+        promoHostSetLang(e.data.lang);
+      } else if (e.data.type === "host-seek") {
+        promoHostSeek(e.data.time);
       } else if (e.data.type === "promo-state") {
         updatePromoMobileBar(e.data);
       }

@@ -1154,6 +1154,7 @@
 
       <div class="clean-hint" id="cleanHint">已隐藏控制栏（按 H 键恢复）</div>
       <button class="audio-unlock-pill" id="audioUnlockPill" type="button">🔇 点击开启声音</button>
+      <audio id="promoAudio" preload="auto" playsinline></audio>
 
       <!-- Playback Controls -->
       <div class="control-dock" id="controlDock">
@@ -1179,12 +1180,43 @@
 
   <script>
     (() => {
-      const DURATION = 92.0;
+      const AUDIO_TIMELINES = {
+        zh: {
+          src: './assets/promo-zh.mp3',
+          duration: 201.05,
+          scenes: [
+            { id: 0, start: 0, end: 19.83 },
+            { id: 1, start: 19.83, end: 59.85 },
+            { id: 2, start: 59.85, end: 104.69 },
+            { id: 3, start: 104.69, end: 139.88 },
+            { id: 4, start: 139.88, end: 178.65 },
+            { id: 5, start: 178.65, end: 201.05 }
+          ]
+        },
+        en: {
+          src: './assets/promo-en.mp3',
+          duration: 187.96,
+          scenes: [
+            { id: 0, start: 0, end: 19.44 },
+            { id: 1, start: 19.44, end: 56.24 },
+            { id: 2, start: 56.24, end: 98.22 },
+            { id: 3, start: 98.22, end: 130.03 },
+            { id: 4, start: 130.03, end: 167.65 },
+            { id: 5, start: 167.65, end: 187.96 }
+          ]
+        }
+      };
+
       const urlParams = new URLSearchParams(window.location.search);
       let currentLang = urlParams.get('lang') === 'en' ? 'en' : 'zh';
       const isEmbed = urlParams.get('embed') === '1';
       const autoStart = urlParams.get('autoplay') === '1';
       const isMobileHost = urlParams.get('mobilehost') === '1';
+      const isHostAudio = urlParams.get('hostaudio') === '1';
+
+      function getTimeline() {
+        return AUDIO_TIMELINES[currentLang] || AUDIO_TIMELINES.zh;
+      }
 
       const UI_TEXT = {
         zh: {
@@ -1565,6 +1597,7 @@
       const transitionFlash = document.getElementById('transitionFlash');
       const cleanHint = document.getElementById('cleanHint');
       const audioUnlockPill = document.getElementById('audioUnlockPill');
+      const promoAudio = document.getElementById('promoAudio');
       const startOverlay = document.getElementById('startOverlay');
       const btnStartFull = document.getElementById('btnStartFull');
       const btnStartMuted = document.getElementById('btnStartMuted');
@@ -1578,230 +1611,84 @@
       // Snapshot original Chinese scene HTML for lossless bilingual toggle
       const SCENE_HTML_ZH = sceneEls.map(el => el.innerHTML);
 
-      // Flatten all cues in order for Voice-Driven Sync (音画绝对同步)
-      const ALL_CUES = [];
-      SCENES.forEach(sc => {
-        sc.cues.forEach((c, ci) => {
-          const nextCue = sc.cues[ci + 1];
-          const cueEnd = nextCue ? nextCue.t : sc.end;
-          ALL_CUES.push({
-            ...c,
-            sceneIdx: sc.id,
-            start: c.t,
-            end: cueEnd,
-            dur: Math.max(2.0, cueEnd - c.t)
-          });
-        });
-      });
-
-      // Playback State
+      // Playback State (MP3 audio-driven sync)
       let currentTime = 0;
-      let audioClock = 0;
       let isPlaying = false;
+      let isMuted = false;
       let lastFrameTs = performance.now();
       let activeSceneIdx = -1;
-      let activeCueIndex = -1;
-      let cueElapsed = 0;
-      let voicePendingAdvance = null;
-      let voiceSpeakDelayTimer = null;
-      let voiceStartGuardTimer = null;
-      let voiceSafetyTimer = null;
-      let currentUtterance = null;
-      let speechToken = 0; // Prevents stale onend callbacks after seek/pause
       let controlsHidden = false;
       let warpBoost = 0;
       let shockwave = { active: false, r: 0, color: '#00f0ff' };
 
       // Setup chapter ticks & buttons
       const chapterBtns = [];
+      const chapterTicks = [];
       SCENES.forEach((sc, idx) => {
         if (idx > 0) {
           const tick = document.createElement('div');
           tick.className = 'chapter-tick';
-          tick.style.left = `${(sc.start / DURATION) * 100}%`;
           timelineTrack.appendChild(tick);
+          chapterTicks.push({ idx, el: tick });
         }
         const b = document.createElement('button');
         b.className = 'ctrl-btn chapter-btn';
         b.textContent = sc.short;
-        b.addEventListener('click', () => seekTo(sc.start + 0.05));
+        b.addEventListener('click', () => {
+          const tl = getTimeline();
+          seekTo((tl.scenes[idx]?.start || 0) + 0.05);
+        });
         chapterButtonsWrap.appendChild(b);
         chapterBtns.push(b);
       });
 
+      function updateChapterTickPositions() {
+        const tl = getTimeline();
+        chapterTicks.forEach(({ idx, el }) => {
+          const start = tl.scenes[idx]?.start || 0;
+          el.style.left = `${(start / tl.duration) * 100}%`;
+        });
+      }
+      updateChapterTickPositions();
+
       // ========================
-      // Bilingual Voice Narration (Chinese + English Web Speech API)
+      // Native MP3 Audio Engine (iOS / WeChat / Desktop Universal)
       // ========================
-      let voiceEnabled = false;
-      let selectedZhVoice = null;
-      let selectedEnVoice = null;
-      let pendingVoiceCueIdx = null;
+      function loadAudioSource(keepRatio = false) {
+        if (isHostAudio) return;
+        const tl = getTimeline();
+        const prevDur = (Number.isFinite(promoAudio.duration) && promoAudio.duration > 1) ? promoAudio.duration : tl.duration;
+        const ratio = keepRatio ? Math.max(0, Math.min(0.99, currentTime / prevDur)) : 0;
+        const wasPlaying = isPlaying;
+        promoAudio.src = tl.src;
+        promoAudio.muted = isMuted;
+        promoAudio.load();
+        if (keepRatio) {
+          promoAudio.addEventListener('loadedmetadata', () => {
+            promoAudio.currentTime = ratio * (promoAudio.duration || tl.duration);
+            if (wasPlaying) tryPlayLocalAudio();
+          }, { once: true });
+        }
+        if (wasPlaying) tryPlayLocalAudio();
+      }
 
-      function loadBestVoices() {
-        if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices();
-        if (!voices.length) return;
-        const zhMatchers = [
-          v => /zh[-_]?CN/i.test(v.lang) && /Yunxi|Yunyang|Xiaoxiao|Natural|Online/i.test(v.name),
-          v => /zh[-_]?CN/i.test(v.lang) && /Microsoft|Google/i.test(v.name),
-          v => /zh[-_]?CN/i.test(v.lang),
-          v => /^zh/i.test(v.lang)
-        ];
-        for (const m of zhMatchers) {
-          const f = voices.find(m);
-          if (f) { selectedZhVoice = f; break; }
-        }
-        const enMatchers = [
-          v => /en[-_]?US/i.test(v.lang) && /Aria|Guy|Jenny|Christopher|Andrew|Natural|Online/i.test(v.name),
-          v => /en[-_]?(US|GB)/i.test(v.lang) && /Microsoft|Google/i.test(v.name),
-          v => /en[-_]?US/i.test(v.lang),
-          v => /^en/i.test(v.lang)
-        ];
-        for (const m of enMatchers) {
-          const f = voices.find(m);
-          if (f) { selectedEnVoice = f; break; }
-        }
-        if (pendingVoiceCueIdx !== null && isPlaying && voiceEnabled) {
-          const idx = pendingVoiceCueIdx;
-          pendingVoiceCueIdx = null;
-          speakActiveCue(idx);
+      function tryPlayLocalAudio() {
+        if (isHostAudio) return;
+        const p = promoAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (audioUnlockPill) audioUnlockPill.classList.remove('show');
+          }).catch(() => {
+            if (audioUnlockPill) audioUnlockPill.classList.add('show');
+          });
         }
       }
 
-      if ('speechSynthesis' in window) {
-        loadBestVoices();
-        window.speechSynthesis.onvoiceschanged = loadBestVoices;
-      }
-
-      function clearVoiceTimers() {
-        if (voicePendingAdvance) {
-          clearTimeout(voicePendingAdvance);
-          voicePendingAdvance = null;
-        }
-        if (voiceSpeakDelayTimer) {
-          clearTimeout(voiceSpeakDelayTimer);
-          voiceSpeakDelayTimer = null;
-        }
-        if (voiceStartGuardTimer) {
-          clearTimeout(voiceStartGuardTimer);
-          voiceStartGuardTimer = null;
-        }
-        if (voiceSafetyTimer) {
-          clearTimeout(voiceSafetyTimer);
-          voiceSafetyTimer = null;
-        }
-      }
-
-      function scheduleCueFallback(cueIdx, myToken) {
-        clearVoiceTimers();
-        const cue = ALL_CUES[cueIdx];
-        if (!cue) return;
-        const remainMs = Math.max(800, (cue.dur - cueElapsed) * 1000);
-        voicePendingAdvance = setTimeout(() => {
-          if (myToken === speechToken && isPlaying && activeCueIndex === cueIdx) {
-            goToCue((cueIdx + 1) % ALL_CUES.length);
-          }
-        }, remainMs);
-      }
-
-      function speakActiveCue(cueIdx) {
-        clearVoiceTimers();
-        if (!voiceEnabled || !('speechSynthesis' in window) || !isPlaying) return;
-        const cue = ALL_CUES[cueIdx];
-        if (!cue) return;
-
-        // Wait briefly for browser TTS voice list on initial load so cue 0 uses the same natural voice
-        if (!window.speechSynthesis.getVoices().length && pendingVoiceCueIdx === null) {
-          pendingVoiceCueIdx = cueIdx;
-          voiceSpeakDelayTimer = setTimeout(() => {
-            if (pendingVoiceCueIdx === cueIdx && isPlaying && voiceEnabled) {
-              pendingVoiceCueIdx = null;
-              loadBestVoices();
-              speakActiveCue(cueIdx);
-            }
-          }, 500);
-          return;
-        }
-        pendingVoiceCueIdx = null;
-        loadBestVoices();
-
-        speechToken++;
-        const myToken = speechToken;
-        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-        if (wasBusy) window.speechSynthesis.cancel();
-
-        const startSpeak = () => {
-          if (myToken !== speechToken || !isPlaying || !voiceEnabled) return;
-          const isEn = currentLang === 'en';
-          const speechStr = isEn ? cue.speechEn : cue.speech;
-          const utter = new SpeechSynthesisUtterance(speechStr);
-          currentUtterance = utter;
-          utter.lang = isEn ? 'en-US' : 'zh-CN';
-          if (isEn && selectedEnVoice) utter.voice = selectedEnVoice;
-          if (!isEn && selectedZhVoice) utter.voice = selectedZhVoice;
-          utter.rate = isEn ? 1.02 : 1.08;
-          utter.pitch = 0.96;
-          utter.volume = 1.0;
-
-          let started = false;
-          // Guard if browser blocks autoplay speech or TTS engine hangs before onstart
-          voiceStartGuardTimer = setTimeout(() => {
-            if (!started && myToken === speechToken && isPlaying && voiceEnabled && activeCueIndex === cueIdx) {
-              scheduleCueFallback(cueIdx, myToken);
-            }
-          }, 4500);
-
-          // Safety fallback in case browser speech engine drops onend
-          const safetyMs = Math.max(9000, speechStr.length * (isEn ? 130 : 420));
-          voiceSafetyTimer = setTimeout(() => {
-            if (myToken === speechToken && isPlaying && voiceEnabled && activeCueIndex === cueIdx) {
-              goToCue((cueIdx + 1) % ALL_CUES.length);
-            }
-          }, safetyMs);
-
-          utter.onstart = () => {
-            started = true;
-            if (voiceStartGuardTimer) {
-              clearTimeout(voiceStartGuardTimer);
-              voiceStartGuardTimer = null;
-            }
-            if (voicePendingAdvance) {
-              clearTimeout(voicePendingAdvance);
-              voicePendingAdvance = null;
-            }
-          };
-
-          utter.onend = () => {
-            clearVoiceTimers();
-            if (myToken !== speechToken || !isPlaying || !voiceEnabled) return;
-            const nextIdx = (cueIdx + 1) % ALL_CUES.length;
-            const isSceneChange = ALL_CUES[nextIdx].sceneIdx !== cue.sceneIdx;
-            voicePendingAdvance = setTimeout(() => {
-              if (myToken === speechToken && isPlaying && voiceEnabled) {
-                goToCue(nextIdx);
-              }
-            }, isSceneChange ? 380 : 200);
-          };
-
-          utter.onerror = (ev) => {
-            if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-            if (ev && ev.error === 'not-allowed' && audioUnlockPill) {
-              audioUnlockPill.classList.add('show');
-            }
-            if (myToken === speechToken && isPlaying && activeCueIndex === cueIdx) {
-              scheduleCueFallback(cueIdx, myToken);
-            }
-          };
-
-          window.speechSynthesis.speak(utter);
-        };
-
-        if (wasBusy) {
-          voiceSpeakDelayTimer = setTimeout(startSpeak, 45);
-        } else {
-          startSpeak();
-        }
-      }
+      promoAudio.addEventListener('ended', () => {
+        if (isHostAudio) return;
+        promoAudio.currentTime = 0;
+        if (isPlaying) tryPlayLocalAudio();
+      });
 
       function refreshControlLabels() {
         const ui = UI_TEXT[currentLang];
@@ -1821,21 +1708,14 @@
         btnSplashLang.textContent = ui.btnSplashLang;
         btnLang.textContent = ui.btnLang;
         btnPlay.textContent = isPlaying ? ui.pause : ui.play;
+        btnPlay.classList.toggle('active-btn', isPlaying);
         btnRestart.textContent = ui.restart;
-        const soundOn = voiceEnabled || audioEnabled;
+        const soundOn = !isMuted;
         btnSound.textContent = soundOn ? ui.soundOn : ui.soundOff;
         btnSound.classList.toggle('active-btn', soundOn);
         btnFullscreen.textContent = ui.fullscreen;
         if (audioUnlockPill) audioUnlockPill.textContent = ui.audioUnlock;
         cleanHint.textContent = ui.cleanHint;
-        if (isEmbed && window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: 'promo-state',
-            isPlaying,
-            soundOn: voiceEnabled || audioEnabled,
-            lang: currentLang
-          }, '*');
-        }
 
         SCENES.forEach((sc, idx) => {
           chapterBtns[idx].textContent = currentLang === 'en' ? sc.shortEn : sc.short;
@@ -1846,122 +1726,37 @@
         }
       }
 
-      function applyLanguage(lang) {
+      function applyLanguage(lang, skipHostNotify = false) {
+        if (lang !== 'en' && lang !== 'zh') return;
         currentLang = lang;
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
         sceneEls.forEach((el, idx) => {
           el.innerHTML = lang === 'en' ? SCENE_HTML_EN[idx] : SCENE_HTML_ZH[idx];
         });
+        updateChapterTickPositions();
         refreshControlLabels();
-        if (voiceEnabled && isPlaying) {
-          speakActiveCue(Math.max(0, activeCueIndex));
+        if (isHostAudio) {
+          if (!skipHostNotify) {
+            window.parent?.postMessage({ type: 'host-set-lang', lang }, '*');
+          }
+        } else if (promoAudio.src) {
+          loadAudioSource(true);
         }
       }
 
       btnSplashLang.addEventListener('click', () => applyLanguage(currentLang === 'zh' ? 'en' : 'zh'));
       btnLang.addEventListener('click', () => applyLanguage(currentLang === 'zh' ? 'en' : 'zh'));
 
-      function setVoiceEnabled(on) {
-        voiceEnabled = on;
-        refreshControlLabels();
-        clearVoiceTimers();
-        speechToken++;
-        if (!voiceEnabled && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        } else if (voiceEnabled && isPlaying) {
-          speakActiveCue(Math.max(0, activeCueIndex));
-        }
-      }
-
-      // ========================
-      // Procedural Web Audio Sci-Fi Soundtrack
-      // ========================
-      let audioCtx = null;
-      let audioEnabled = false;
-      let masterGain = null;
-      let lastBeatStep = -1;
-
-      function initAudio() {
-        if (audioCtx) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.12; // Clean melodic synth only, no low-frequency hum
-        masterGain.connect(audioCtx.destination);
-      }
-
-      function setAudioEnabled(on) {
-        if (on) initAudio();
-        audioEnabled = on;
-        if (audioCtx) {
-          if (audioEnabled && isPlaying) {
-            Promise.resolve(audioCtx.resume()).then(() => {
-              if (audioCtx.state === 'suspended' && audioUnlockPill) {
-                audioUnlockPill.classList.add('show');
-              } else if (audioUnlockPill) {
-                audioUnlockPill.classList.remove('show');
-              }
-            }).catch(() => {
-              if (audioUnlockPill) audioUnlockPill.classList.add('show');
-            });
-            masterGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.1);
-          } else {
-            masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
-            if (audioUnlockPill) audioUnlockPill.classList.remove('show');
-          }
-        }
-        refreshControlLabels();
-      }
-
       btnSound.addEventListener('click', () => {
-        const nextOn = !(voiceEnabled || audioEnabled);
-        setAudioEnabled(nextOn);
-        setVoiceEnabled(nextOn);
+        if (isHostAudio) {
+          window.parent?.postMessage({ type: 'host-toggle-sound' }, '*');
+          return;
+        }
+        isMuted = !isMuted;
+        promoAudio.muted = isMuted;
+        if (!isMuted && isPlaying && promoAudio.paused) tryPlayLocalAudio();
+        refreshControlLabels();
       });
-
-      function playTransitionWhoosh(isClimax = false) {
-        if (!audioEnabled || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(isClimax ? 280 : 180, now);
-        osc.frequency.exponentialRampToValueAtTime(isClimax ? 920 : 560, now + 0.32);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.2, now + 0.05);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 0.6);
-      }
-
-      function playPulseNote(step, sceneIdx) {
-        if (!audioEnabled || !audioCtx || !isPlaying) return;
-        const now = audioCtx.currentTime;
-        const scales = [
-          [220, 261.63, 329.63, 440],
-          [220, 293.66, 329.63, 392],
-          [246.94, 293.66, 369.99, 440],
-          [261.63, 329.63, 392, 523.25],
-          [293.66, 369.99, 440, 587.33],
-          [220, 261.63, 329.63, 440]
-        ];
-        const scale = scales[sceneIdx] || scales[0];
-        const freq = scale[step % scale.length];
-
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = sceneIdx === 4 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.08, now + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 0.28);
-      }
 
       // ========================
       // Upgraded Canvas FX Engine
@@ -2133,7 +1928,7 @@
         }
 
         // 5. Subtle Live Audio / Voice Visualizer Bar along top-right or bottom edge
-        if ((audioEnabled || voiceEnabled) && isPlaying) {
+        if (!isMuted && isPlaying) {
           const bars = 24;
           const startX = W * 0.5 - (bars * 6) / 2;
           const baseY = H * 0.048;
@@ -2335,41 +2130,33 @@
       }
 
       // ========================
-      // Timeline & Scene Engine
+      // Timeline & Scene Engine (Exact MP3-Locked Sync)
       // ========================
       function getSceneIndex(t) {
-        for (let i = 0; i < SCENES.length; i++) {
-          if (t >= SCENES[i].start && t < SCENES[i].end) return i;
+        const tl = getTimeline();
+        for (let i = 0; i < tl.scenes.length; i++) {
+          if (t >= tl.scenes[i].start && t < tl.scenes[i].end) return i;
         }
-        return SCENES.length - 1;
+        return tl.scenes.length - 1;
       }
 
-      function triggerTransitionFX(color, isClimax) {
+      function triggerTransitionFX(color) {
         warpBoost = 1.0;
         shockwave = { active: true, r: 20, color };
         transitionFlash.style.background = `radial-gradient(circle at center, ${color}55, rgba(2,5,14,0))`;
         transitionFlash.style.opacity = '1';
         setTimeout(() => { transitionFlash.style.opacity = '0'; }, 220);
-        playTransitionWhoosh(isClimax);
       }
 
-      function getCueIndexByTime(t) {
-        for (let i = ALL_CUES.length - 1; i >= 0; i--) {
-          if (t >= ALL_CUES[i].start) return i;
-        }
-        return 0;
-      }
-
-      function applyCueVisuals(cueIdx) {
-        const cue = ALL_CUES[cueIdx] || ALL_CUES[0];
-        const idx = cue.sceneIdx;
+      function applySceneByTime(t) {
+        const idx = getSceneIndex(t);
         if (idx !== activeSceneIdx) {
           if (activeSceneIdx >= 0) {
             sceneEls[activeSceneIdx].classList.remove('active');
             sceneEls[activeSceneIdx].classList.add('exiting');
             const prevIdx = activeSceneIdx;
             setTimeout(() => sceneEls[prevIdx].classList.remove('exiting'), 800);
-            triggerTransitionFX(SCENES[idx].accent, idx === 4);
+            triggerTransitionFX(SCENES[idx].accent);
           }
           activeSceneIdx = idx;
           sceneEls[idx].classList.add('active');
@@ -2379,76 +2166,57 @@
         }
       }
 
-      function goToCue(cueIdx) {
-        activeCueIndex = cueIdx;
-        cueElapsed = 0;
-        currentTime = ALL_CUES[cueIdx].start;
-        applyCueVisuals(cueIdx);
-        updateProgressUI(currentTime);
-        if (voiceEnabled && isPlaying) {
-          speakActiveCue(cueIdx);
-        }
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       }
 
       function updateProgressUI(t) {
-        timelineFill.style.width = `${(t / DURATION) * 100}%`;
-        timeReadout.textContent = `${t.toFixed(1).padStart(4, '0')}s / 92.0s`;
-        const mm = String(Math.floor(t / 60)).padStart(2, '0');
-        const ss = String(Math.floor(t % 60)).padStart(2, '0');
-        hudTime.textContent = `${mm}:${ss} / 01:32`;
+        const tl = getTimeline();
+        const dur = (!isHostAudio && Number.isFinite(promoAudio.duration) && promoAudio.duration > 1)
+          ? promoAudio.duration
+          : tl.duration;
+        const pct = Math.max(0, Math.min(100, (t / dur) * 100));
+        timelineFill.style.width = `${pct}%`;
+        timeReadout.textContent = `${fmtMMSS(t)} / ${fmtMMSS(dur)}`;
+        hudTime.textContent = `${fmtMMSS(t)} / ${fmtMMSS(dur)}`;
       }
 
       function seekTo(sec) {
-        const clamped = Math.max(0, Math.min(DURATION - 0.01, sec));
-        const cueIdx = getCueIndexByTime(clamped);
-        clearVoiceTimers();
-        speechToken++;
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        goToCue(cueIdx);
+        const tl = getTimeline();
+        const clamped = Math.max(0, Math.min(tl.duration - 0.1, sec));
+        if (isHostAudio) {
+          window.parent?.postMessage({ type: 'host-seek', time: clamped }, '*');
+          return;
+        }
+        currentTime = clamped;
+        if (promoAudio.readyState >= 1) promoAudio.currentTime = clamped;
+        applySceneByTime(clamped);
+        updateProgressUI(clamped);
       }
 
       function tick(now) {
         const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
         lastFrameTs = now;
 
-        if (isPlaying) {
-          audioClock += dt;
-          if (voiceEnabled && 'speechSynthesis' in window) {
-            // Voice-driven sync: hold inside current cue until utter.onend advances it
-            const cue = ALL_CUES[Math.max(0, activeCueIndex)];
-            cueElapsed += dt;
-            const estSpeechSec = currentLang === 'en'
-              ? cue.speechEn.split(/\s+/).length * 0.36
-              : cue.speech.length * 0.22;
-            const estDur = Math.max(cue.dur, estSpeechSec);
-            const frac = Math.min(0.96, cueElapsed / estDur);
-            currentTime = cue.start + frac * cue.dur;
+        if (!isHostAudio && isPlaying) {
+          if (!promoAudio.paused && Number.isFinite(promoAudio.currentTime)) {
+            currentTime = promoAudio.currentTime;
           } else {
-            // Muted / time-driven mode
+            const dur = getTimeline().duration;
             currentTime += dt;
-            if (currentTime >= DURATION) currentTime = 0;
-            const targetCue = getCueIndexByTime(currentTime);
-            if (targetCue !== activeCueIndex) {
-              activeCueIndex = targetCue;
-              applyCueVisuals(targetCue);
-            }
-          }
-
-          const beatStep = Math.floor(audioClock / 0.375);
-          if (beatStep !== lastBeatStep) {
-            lastBeatStep = beatStep;
-            playPulseNote(beatStep, activeSceneIdx);
+            if (currentTime >= dur) currentTime = 0;
           }
         }
 
-        // Decay warp boost smoothly
+        applySceneByTime(currentTime);
         warpBoost = Math.max(0, warpBoost - dt * 1.6);
-
         updateProgressUI(currentTime);
 
-        const sc = SCENES[activeSceneIdx] || SCENES[0];
-        const localT = Math.max(0, currentTime - sc.start);
-        drawFX(now / 1000, activeSceneIdx, localT);
+        const tl = getTimeline();
+        const scBound = tl.scenes[activeSceneIdx] || tl.scenes[0];
+        const localT = Math.max(0, currentTime - scBound.start);
+        drawFX(now / 1000, Math.max(0, activeSceneIdx), localT);
 
         requestAnimationFrame(tick);
       }
@@ -2457,21 +2225,22 @@
       function startFullExperience() {
         startOverlay.classList.add('dismissed');
         isPlaying = true;
-        btnPlay.classList.add('active-btn');
-        setAudioEnabled(true);
-        voiceEnabled = true;
+        isMuted = false;
         refreshControlLabels();
-        goToCue(0);
+        if (!isHostAudio) {
+          loadAudioSource(false);
+        }
+        applySceneByTime(0);
       }
 
       btnStartFull.addEventListener('click', startFullExperience);
 
       function stopAllPlayback() {
         isPlaying = false;
-        clearVoiceTimers();
-        speechToken++;
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        setAudioEnabled(false);
+        if (!isHostAudio) {
+          promoAudio.pause();
+          promoAudio.currentTime = 0;
+        }
       }
 
       if (isEmbed) {
@@ -2494,11 +2263,16 @@
           if (!e.data) return;
           if (e.data.type === 'stop-promo') {
             stopAllPlayback();
-          } else if (e.data.type === 'promo-cmd') {
-            if (e.data.cmd === 'togglePlay') togglePlay();
-            else if (e.data.cmd === 'restart') btnRestart.click();
-            else if (e.data.cmd === 'toggleSound') btnSound.click();
-            else if (e.data.cmd === 'toggleLang') btnLang.click();
+          } else if (e.data.type === 'host-sync' && isHostAudio) {
+            currentTime = Number(e.data.currentTime) || 0;
+            const stateChanged = (isPlaying !== Boolean(e.data.isPlaying)) || (isMuted !== Boolean(e.data.muted));
+            isPlaying = Boolean(e.data.isPlaying);
+            isMuted = Boolean(e.data.muted);
+            if (e.data.lang && e.data.lang !== currentLang) {
+              applyLanguage(e.data.lang, true);
+            } else if (stateChanged) {
+              refreshControlLabels();
+            }
           }
         });
         if (isMobileHost && controlDock) {
@@ -2506,67 +2280,53 @@
         }
       }
 
-      // Resume Web Audio & TTS on first user tap if mobile browser blocked autoplay
-      function unlockMobileAudio() {
-        if (audioUnlockPill) audioUnlockPill.classList.remove('show');
-        if (isPlaying && audioEnabled && audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume?.();
-        }
-        if (isPlaying && voiceEnabled && 'speechSynthesis' in window && !window.speechSynthesis.speaking) {
-          speakActiveCue(Math.max(0, activeCueIndex));
-        }
-      }
-
       if (audioUnlockPill) {
-        audioUnlockPill.addEventListener('click', unlockMobileAudio);
+        audioUnlockPill.addEventListener('click', () => {
+          isMuted = false;
+          promoAudio.muted = false;
+          tryPlayLocalAudio();
+          refreshControlLabels();
+        });
       }
-
-      document.addEventListener('pointerdown', () => {
-        if (audioUnlockPill && audioUnlockPill.classList.contains('show')) {
-          unlockMobileAudio();
-        } else if (isPlaying && audioEnabled && audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume?.();
-        }
-      }, { passive: true });
 
       btnStartMuted.addEventListener('click', () => {
         startOverlay.classList.add('dismissed');
         isPlaying = true;
-        btnPlay.classList.add('active-btn');
+        isMuted = true;
         refreshControlLabels();
-        goToCue(0);
+        if (!isHostAudio) {
+          loadAudioSource(false);
+        }
+        applySceneByTime(0);
       });
 
       // Controls
       function togglePlay() {
-        isPlaying = !isPlaying;
-        btnPlay.classList.toggle('active-btn', isPlaying);
-        refreshControlLabels();
-        if (!isPlaying) {
-          clearVoiceTimers();
-          if ('speechSynthesis' in window) window.speechSynthesis.pause();
-          if (audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
-        } else {
-          if (audioCtx && audioEnabled) {
-            audioCtx.resume();
-            masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.08);
-          }
-          if (voiceEnabled && 'speechSynthesis' in window) {
-            if (window.speechSynthesis.paused) {
-              window.speechSynthesis.resume();
-            } else {
-              speakActiveCue(Math.max(0, activeCueIndex));
-            }
-          }
+        if (isHostAudio) {
+          window.parent?.postMessage({ type: 'host-toggle-play' }, '*');
+          return;
         }
+        isPlaying = !isPlaying;
+        if (!isPlaying) {
+          promoAudio.pause();
+        } else {
+          tryPlayLocalAudio();
+        }
+        refreshControlLabels();
       }
 
       btnPlay.addEventListener('click', togglePlay);
       btnRestart.addEventListener('click', () => {
+        if (isHostAudio) {
+          window.parent?.postMessage({ type: 'host-restart' }, '*');
+          return;
+        }
         isPlaying = true;
-        btnPlay.classList.add('active-btn');
+        currentTime = 0;
+        promoAudio.currentTime = 0;
+        tryPlayLocalAudio();
+        applySceneByTime(0);
         refreshControlLabels();
-        goToCue(0);
       });
 
       function toggleControlsHidden() {
@@ -2596,7 +2356,7 @@
       timelineTrack.addEventListener('click', (e) => {
         const rect = timelineTrack.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        seekTo(ratio * DURATION);
+        seekTo(ratio * getTimeline().duration);
       });
 
       window.addEventListener('keydown', (e) => {
@@ -2614,18 +2374,17 @@
         if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
         else if (e.key === 'h' || e.key === 'H') toggleControlsHidden();
         else if (e.key === 'f' || e.key === 'F') btnFullscreen.click();
-        else if (e.key === 'ArrowRight') seekTo(currentTime + 3);
-        else if (e.key === 'ArrowLeft') seekTo(currentTime - 3);
+        else if (e.key === 'ArrowRight') seekTo(currentTime + 5);
+        else if (e.key === 'ArrowLeft') seekTo(currentTime - 5);
       });
 
       // Initialize first frame & language
-      activeCueIndex = 0;
       if (currentLang === 'en') {
-        applyLanguage('en');
+        applyLanguage('en', true);
       } else {
         refreshControlLabels();
       }
-      applyCueVisuals(0);
+      applySceneByTime(0);
       updateProgressUI(0);
       if (autoStart) {
         startOverlay.style.transition = 'none';
