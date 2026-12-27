@@ -1184,6 +1184,7 @@
       let currentLang = urlParams.get('lang') === 'en' ? 'en' : 'zh';
       const isEmbed = urlParams.get('embed') === '1';
       const autoStart = urlParams.get('autoplay') === '1';
+      const isMobileHost = urlParams.get('mobilehost') === '1';
 
       const UI_TEXT = {
         zh: {
@@ -1827,6 +1828,14 @@
         btnFullscreen.textContent = ui.fullscreen;
         if (audioUnlockPill) audioUnlockPill.textContent = ui.audioUnlock;
         cleanHint.textContent = ui.cleanHint;
+        if (isEmbed && window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'promo-state',
+            isPlaying,
+            soundOn: voiceEnabled || audioEnabled,
+            lang: currentLang
+          }, '*');
+        }
 
         SCENES.forEach((sc, idx) => {
           chapterBtns[idx].textContent = currentLang === 'en' ? sc.shortEn : sc.short;
@@ -2482,10 +2491,19 @@
           }
         });
         window.addEventListener('message', (e) => {
-          if (e.data && e.data.type === 'stop-promo') {
+          if (!e.data) return;
+          if (e.data.type === 'stop-promo') {
             stopAllPlayback();
+          } else if (e.data.type === 'promo-cmd') {
+            if (e.data.cmd === 'togglePlay') togglePlay();
+            else if (e.data.cmd === 'restart') btnRestart.click();
+            else if (e.data.cmd === 'toggleSound') btnSound.click();
+            else if (e.data.cmd === 'toggleLang') btnLang.click();
           }
         });
+        if (isMobileHost && controlDock) {
+          controlDock.style.display = 'none';
+        }
       }
 
       // Resume Web Audio & TTS on first user tap if mobile browser blocked autoplay

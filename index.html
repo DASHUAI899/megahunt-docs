@@ -770,6 +770,46 @@
       border: 0;
     }
 
+    .promo-mobile-controls {
+      display: none;
+      width: 98vw;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .promo-mobile-controls.show {
+      display: flex;
+    }
+
+    .promo-m-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .promo-m-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .promo-m-btn.active {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #ffffff;
+    }
+
     .promo-mobile-tip {
       display: none;
       font-size: 0.78rem;
@@ -804,7 +844,47 @@
     }
 
     @media (max-width: 720px) and (orientation: portrait) {
-      .promo-mobile-tip {
+      .promo-mobile-controls {
+      display: none;
+      width: 98vw;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .promo-mobile-controls.show {
+      display: flex;
+    }
+
+    .promo-m-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .promo-m-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .promo-m-btn.active {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #ffffff;
+    }
+
+    .promo-mobile-tip {
         display: block;
       }
     }
@@ -2214,6 +2294,17 @@
     <div class="promo-modal-frame-wrap">
       <iframe id="promoPlayerFrame" class="promo-modal-frame" src="about:blank" title="MEGAHUNT 3D Promo Film" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
+    <div id="promoMobileControls" class="promo-mobile-controls">
+      <div class="promo-m-group">
+        <button id="promoMobPlay" class="promo-m-btn active" type="button">⏸ 暂停</button>
+        <button id="promoMobRestart" class="promo-m-btn" type="button">↺ 重播</button>
+      </div>
+      <div class="promo-m-group">
+        <button id="promoMobSound" class="promo-m-btn active" type="button">🔊 声音</button>
+        <button id="promoMobLang" class="promo-m-btn" type="button">🌐 中/EN</button>
+        <button id="promoMobFs" class="promo-m-btn" type="button">⛶ 全屏</button>
+      </div>
+    </div>
     <div class="promo-mobile-tip" id="promoMobileTip">💡 横屏观看可获得更佳全屏视听体验</div>
   </div>
 
@@ -3605,13 +3696,63 @@
         : `https://gitee.com/${encodeURIComponent(config.giteeUser)}`;
     }
 
+    function isCompactPromoViewport() {
+      return window.innerWidth < 900;
+    }
+
+    function syncPromoFrameScale() {
+      const modal = $("promoPlayerModal");
+      const wrap = document.querySelector(".promo-modal-frame-wrap");
+      const frame = $("promoPlayerFrame");
+      const mobCtrl = $("promoMobileControls");
+      if (!modal || !wrap || !frame || modal.classList.contains("hidden")) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w > 0 && w < 900) {
+        const scale = Math.min(w / 1280, h / 720);
+        frame.style.width = "1280px";
+        frame.style.height = "720px";
+        frame.style.transform = `scale(${scale})`;
+        frame.style.transformOrigin = "top left";
+        if (mobCtrl) mobCtrl.classList.add("show");
+      } else {
+        frame.style.width = "100%";
+        frame.style.height = "100%";
+        frame.style.transform = "";
+        frame.style.transformOrigin = "";
+        if (mobCtrl) mobCtrl.classList.remove("show");
+      }
+    }
+
+    function sendPromoCmd(cmd) {
+      try {
+        $("promoPlayerFrame").contentWindow?.postMessage({ type: "promo-cmd", cmd }, "*");
+      } catch (_) {}
+    }
+
+    function updatePromoMobileBar(st) {
+      const isEn = (st && st.lang) === "en" || state.lang === "en";
+      const playing = st ? Boolean(st.isPlaying) : true;
+      const soundOn = st ? Boolean(st.soundOn) : true;
+      $("promoMobPlay").textContent = playing ? (isEn ? "⏸ Pause" : "⏸ 暂停") : (isEn ? "▶ Play" : "▶ 播放");
+      $("promoMobPlay").classList.toggle("active", playing);
+      $("promoMobRestart").textContent = isEn ? "↺ Replay" : "↺ 重播";
+      $("promoMobSound").textContent = soundOn ? (isEn ? "🔊 Sound" : "🔊 声音") : (isEn ? "🔇 Muted" : "🔇 静音");
+      $("promoMobSound").classList.toggle("active", soundOn);
+      $("promoMobLang").textContent = isEn ? "🌐 EN/中" : "🌐 中/EN";
+      $("promoMobFs").textContent = isEn ? "⛶ Full" : "⛶ 全屏";
+    }
+
     function openPromoPlayer() {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const modal = $("promoPlayerModal");
       const frame = $("promoPlayerFrame");
-      frame.src = `./megahunt-mcu-promo.html?lang=${state.lang}&autoplay=1&embed=1`;
+      const mobileHost = isCompactPromoViewport() ? "&mobilehost=1" : "";
+      frame.src = `./megahunt-mcu-promo.html?lang=${state.lang}&autoplay=1&embed=1${mobileHost}`;
       modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
+      updatePromoMobileBar({ isPlaying: true, soundOn: true, lang: state.lang });
+      requestAnimationFrame(syncPromoFrameScale);
       trackEvent("promo-film-open", { source: "promo-banner", lang: state.lang });
     }
 
@@ -3641,17 +3782,26 @@
         if (!document.fullscreenElement) {
           Promise.resolve(reqFs.call(wrap)).catch(() => {
             modal.classList.toggle("is-pseudo-fs");
+            requestAnimationFrame(syncPromoFrameScale);
           });
         } else {
           (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
         }
       } else {
         modal.classList.toggle("is-pseudo-fs");
+        requestAnimationFrame(syncPromoFrameScale);
       }
     }
 
     $("promoBannerCta").addEventListener("click", openPromoPlayer);
     $("promoPlayerClose").addEventListener("click", closePromoPlayer);
+    $("promoMobPlay").addEventListener("click", () => sendPromoCmd("togglePlay"));
+    $("promoMobRestart").addEventListener("click", () => sendPromoCmd("restart"));
+    $("promoMobSound").addEventListener("click", () => sendPromoCmd("toggleSound"));
+    $("promoMobLang").addEventListener("click", () => sendPromoCmd("toggleLang"));
+    $("promoMobFs").addEventListener("click", togglePromoFullscreen);
+    window.addEventListener("resize", syncPromoFrameScale);
+    document.addEventListener("fullscreenchange", () => requestAnimationFrame(syncPromoFrameScale));
     $("promoPlayerModal").addEventListener("click", (e) => {
       if (e.target === $("promoPlayerModal")) closePromoPlayer();
     });
@@ -3666,6 +3816,8 @@
         closePromoPlayer();
       } else if (e.data.type === "toggle-promo-fullscreen") {
         togglePromoFullscreen();
+      } else if (e.data.type === "promo-state") {
+        updatePromoMobileBar(e.data);
       }
     });
 
