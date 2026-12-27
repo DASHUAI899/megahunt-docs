@@ -745,6 +745,70 @@
       border: 0;
     }
 
+    .promo-modal-backdrop.is-pseudo-fs {
+      padding: 0;
+      background: #000;
+      gap: 0;
+    }
+
+    .promo-modal-backdrop.is-pseudo-fs .promo-modal-bar {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      width: auto;
+      z-index: 10;
+    }
+
+    .promo-modal-backdrop.is-pseudo-fs .promo-modal-title {
+      display: none;
+    }
+
+    .promo-modal-backdrop.is-pseudo-fs .promo-modal-frame-wrap {
+      width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      border: 0;
+    }
+
+    .promo-mobile-tip {
+      display: none;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 720px) {
+      .promo-modal-backdrop {
+        padding: 10px 6px;
+        gap: 10px;
+      }
+
+      .promo-modal-bar,
+      .promo-modal-frame-wrap {
+        width: 98vw;
+      }
+
+      .promo-modal-title {
+        font-size: 0.84rem;
+      }
+
+      .promo-pc-hint {
+        display: none;
+      }
+
+      .promo-modal-close {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 720px) and (orientation: portrait) {
+      .promo-mobile-tip {
+        display: block;
+      }
+    }
+
     .promo-modal-frame {
       width: 100%;
       height: 100%;
@@ -2139,14 +2203,18 @@
   <!-- 站内 3D 宣传片影院弹窗 -->
   <div id="promoPlayerModal" class="promo-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle">
     <div class="promo-modal-bar">
-      <div class="promo-modal-title" id="promoModalTitle">MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片</div>
+      <div class="promo-modal-title" id="promoModalTitle">
+        <span id="promoModalTitleMain">MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片</span>
+        <span class="promo-pc-hint" id="promoModalTitleHint">（空格暂停 · Esc 关闭）</span>
+      </div>
       <div class="promo-modal-actions">
-        <button id="promoPlayerClose" class="promo-modal-close" type="button">✕ 关闭 (Esc)</button>
+        <button id="promoPlayerClose" class="promo-modal-close" type="button">✕ 关闭</button>
       </div>
     </div>
     <div class="promo-modal-frame-wrap">
       <iframe id="promoPlayerFrame" class="promo-modal-frame" src="about:blank" title="MEGAHUNT 3D Promo Film" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
+    <div class="promo-mobile-tip" id="promoMobileTip">💡 横屏观看可获得更佳全屏视听体验</div>
   </div>
 
   <!-- 芯片系列核心技术特性通用详情弹窗（数据驱动，配置在 chips.js featureModal） -->
@@ -2324,8 +2392,10 @@
         promoTitle: "纵览 MEGAHUNT 全系通用 MCU",
         promoDesc: "从 72MHz 超紧凑 M0 到 240MHz 旗舰 M4F，沉浸式感受全系核心架构、自研外设与开发生态。",
         promoCta: "▶ 立即观看 3D 宣传片",
-        promoModalTitle: "MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片（空格暂停 · Esc 关闭）",
-        promoModalClose: "✕ 关闭 (Esc)",
+        promoModalTitleMain: "MEGAHUNT 兆讯通用 MCU — 3D 声画宣传片",
+        promoModalTitleHint: "（空格暂停 · Esc 关闭）",
+        promoModalClose: "✕ 关闭",
+        promoMobileTip: "💡 横屏观看可获得更佳全屏视听体验",
         dsShort: "手册 ↗",
         repoShort: "仓库 ↗",
         compareBtn: (n) => `并排对比 (${n})`,
@@ -2405,8 +2475,10 @@
         promoTitle: "Explore the Full MEGAHUNT GP MCU Lineup",
         promoDesc: "From ultra-compact 72MHz M0 to flagship 240MHz M4F — experience the architecture, proprietary peripherals, and ecosystem in 3D.",
         promoCta: "▶ Watch 3D Film",
-        promoModalTitle: "MEGAHUNT GP MCU — 3D Audiovisual Film (Space: Pause · Esc: Close)",
-        promoModalClose: "✕ Close (Esc)",
+        promoModalTitleMain: "MEGAHUNT GP MCU — 3D Audiovisual Film",
+        promoModalTitleHint: "(Space: Pause · Esc: Close)",
+        promoModalClose: "✕ Close",
+        promoMobileTip: "💡 Rotate to landscape for the best viewing experience",
         dsShort: "DS ↗",
         repoShort: "Repo ↗",
         compareBtn: (n) => `Compare (${n})`,
@@ -2760,8 +2832,10 @@
       $("promoDescText").textContent = t.promoDesc;
       const promoCta = $("promoBannerCta");
       promoCta.textContent = t.promoCta;
-      $("promoModalTitle").textContent = t.promoModalTitle;
+      $("promoModalTitleMain").textContent = t.promoModalTitleMain;
+      $("promoModalTitleHint").textContent = t.promoModalTitleHint;
       $("promoPlayerClose").textContent = t.promoModalClose;
+      $("promoMobileTip").textContent = t.promoMobileTip;
       $("featureModalClose").textContent = t.close;
       if (state.activeFeatureChip && !$("featureModal").classList.contains("hidden")) {
         renderFeatureModalContent(state.activeFeatureChip);
@@ -3547,6 +3621,7 @@
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch?.(() => {});
       }
+      modal.classList.remove("is-pseudo-fs");
       const frame = $("promoPlayerFrame");
       try {
         frame.contentWindow?.postMessage({ type: "stop-promo" }, "*");
@@ -3558,12 +3633,20 @@
     }
 
     function togglePromoFullscreen() {
+      const modal = $("promoPlayerModal");
       const wrap = document.querySelector(".promo-modal-frame-wrap");
-      if (!wrap) return;
-      if (!document.fullscreenElement) {
-        (wrap.requestFullscreen || wrap.webkitRequestFullscreen)?.call(wrap);
+      if (!wrap || !modal) return;
+      const reqFs = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+      if (reqFs) {
+        if (!document.fullscreenElement) {
+          Promise.resolve(reqFs.call(wrap)).catch(() => {
+            modal.classList.toggle("is-pseudo-fs");
+          });
+        } else {
+          (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+        }
       } else {
-        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+        modal.classList.toggle("is-pseudo-fs");
       }
     }
 

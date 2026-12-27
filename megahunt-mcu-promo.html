@@ -765,6 +765,75 @@
       min-width: 84px;
     }
 
+    /* Mobile Audio Unlock Pill */
+    .audio-unlock-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 14%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.92);
+      border: 1px solid rgba(186, 230, 253, 0.8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 240, 255, 0.4);
+      white-space: nowrap;
+    }
+
+    .audio-unlock-pill.show {
+      display: inline-flex;
+    }
+
+    /* Narrow / Mobile Screen Compact Controls */
+    @media (max-width: 680px) {
+      .hud-top {
+        top: 2.2%;
+        left: 2.6%;
+        right: 2.6%;
+      }
+      .control-dock {
+        left: 1.8%;
+        right: 1.8%;
+        bottom: 1.2%;
+        padding: 5px 8px;
+        gap: 4px;
+        border-radius: 8px;
+      }
+      .controls-row {
+        flex-wrap: nowrap;
+        gap: 4px;
+      }
+      .ctrl-group {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      #chapterButtons {
+        display: none;
+      }
+      .ctrl-btn {
+        padding: 3px 7px;
+        font-size: 10px;
+        border-radius: 6px;
+      }
+      .time-readout {
+        font-size: 10px;
+        min-width: auto;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .time-readout {
+        display: none;
+      }
+    }
+
     .clean-hint {
       position: absolute;
       top: 10px;
@@ -1084,6 +1153,7 @@
       </div>
 
       <div class="clean-hint" id="cleanHint">已隐藏控制栏（按 H 键恢复）</div>
+      <button class="audio-unlock-pill" id="audioUnlockPill" type="button">🔇 点击开启声音</button>
 
       <!-- Playback Controls -->
       <div class="control-dock" id="controlDock">
@@ -1133,6 +1203,7 @@
           soundOn: '🔊 声音',
           soundOff: '🔇 静音',
           fullscreen: '⛶ 全屏',
+          audioUnlock: '🔇 点击开启声音',
           cleanHint: '已隐藏控制栏（按 H 键恢复）'
         },
         en: {
@@ -1152,6 +1223,7 @@
           soundOn: '🔊 Sound',
           soundOff: '🔇 Muted',
           fullscreen: '⛶ Fullscreen',
+          audioUnlock: '🔇 Tap for Sound',
           cleanHint: 'Controls hidden (Press H to restore)'
         }
       };
@@ -1491,6 +1563,7 @@
       const chapterButtonsWrap = document.getElementById('chapterButtons');
       const transitionFlash = document.getElementById('transitionFlash');
       const cleanHint = document.getElementById('cleanHint');
+      const audioUnlockPill = document.getElementById('audioUnlockPill');
       const startOverlay = document.getElementById('startOverlay');
       const btnStartFull = document.getElementById('btnStartFull');
       const btnStartMuted = document.getElementById('btnStartMuted');
@@ -1711,6 +1784,9 @@
 
           utter.onerror = (ev) => {
             if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+            if (ev && ev.error === 'not-allowed' && audioUnlockPill) {
+              audioUnlockPill.classList.add('show');
+            }
             if (myToken === speechToken && isPlaying && activeCueIndex === cueIdx) {
               scheduleCueFallback(cueIdx, myToken);
             }
@@ -1749,6 +1825,7 @@
         btnSound.textContent = soundOn ? ui.soundOn : ui.soundOff;
         btnSound.classList.toggle('active-btn', soundOn);
         btnFullscreen.textContent = ui.fullscreen;
+        if (audioUnlockPill) audioUnlockPill.textContent = ui.audioUnlock;
         cleanHint.textContent = ui.cleanHint;
 
         SCENES.forEach((sc, idx) => {
@@ -1809,10 +1886,19 @@
         audioEnabled = on;
         if (audioCtx) {
           if (audioEnabled && isPlaying) {
-            audioCtx.resume();
-            masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.1);
+            Promise.resolve(audioCtx.resume()).then(() => {
+              if (audioCtx.state === 'suspended' && audioUnlockPill) {
+                audioUnlockPill.classList.add('show');
+              } else if (audioUnlockPill) {
+                audioUnlockPill.classList.remove('show');
+              }
+            }).catch(() => {
+              if (audioUnlockPill) audioUnlockPill.classList.add('show');
+            });
+            masterGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.1);
           } else {
             masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+            if (audioUnlockPill) audioUnlockPill.classList.remove('show');
           }
         }
         refreshControlLabels();
@@ -2402,9 +2488,25 @@
         });
       }
 
-      // Resume Web Audio on first user interaction if browser suspended autoplay
-      document.addEventListener('pointerdown', () => {
+      // Resume Web Audio & TTS on first user tap if mobile browser blocked autoplay
+      function unlockMobileAudio() {
+        if (audioUnlockPill) audioUnlockPill.classList.remove('show');
         if (isPlaying && audioEnabled && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume?.();
+        }
+        if (isPlaying && voiceEnabled && 'speechSynthesis' in window && !window.speechSynthesis.speaking) {
+          speakActiveCue(Math.max(0, activeCueIndex));
+        }
+      }
+
+      if (audioUnlockPill) {
+        audioUnlockPill.addEventListener('click', unlockMobileAudio);
+      }
+
+      document.addEventListener('pointerdown', () => {
+        if (audioUnlockPill && audioUnlockPill.classList.contains('show')) {
+          unlockMobileAudio();
+        } else if (isPlaying && audioEnabled && audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume?.();
         }
       }, { passive: true });
