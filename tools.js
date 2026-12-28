@@ -105,17 +105,39 @@ window.MEGAHUNT_TOOLS = {
       id: "jlink",
       title: { zh: "J-Link 仿真与烧录速查", en: "J-Link Debug & Flash Quick Start" },
       badge: { zh: "SWD / JTAG", en: "SWD / JTAG" },
+      packageNote: {
+        title: {
+          zh: "Megahunt J-Link Devices v1.1.1（器件支持包 .exe）功能与用法",
+          en: "Megahunt J-Link Devices v1.1.1 (.exe) — Purpose & Usage",
+        },
+        purpose: {
+          zh: "向 SEGGER J-Link 驱动写入 MEGAHUNT 全系芯片器件定义（JLinkDevices.xml）与 Flash 编程算法，使 J-Flash、J-Link Commander、Ozone 及 VS Code / GCC (J-Link GDB Server) 可直接识别并烧录兆讯 MCU。",
+          en: "Installs MEGAHUNT MCU device definitions (JLinkDevices.xml) and Flash algorithms into SEGGER J-Link so J-Flash, J-Link Commander, Ozone, and J-Link GDB Server (VS Code / GCC) natively recognize MEGAHUNT MCUs.",
+        },
+        usage: {
+          zh: [
+            "先安装官方 SEGGER J-Link 驱动，并关闭正在运行的 J-Flash / J-Link 工具；",
+            "下载并解压下方压缩包，双击运行 Megahunt J-Link Devices-1.1.1.exe 按向导完成安装；",
+            "重启 J-Flash 或调试 IDE，在 Target Device 列表中直接搜索选择对应兆讯芯片型号。",
+          ],
+          en: [
+            "Install official SEGGER J-Link drivers and close any running J-Flash / J-Link tools.",
+            "Unzip the downloaded archive and run Megahunt J-Link Devices-1.1.1.exe to complete installation.",
+            "Reopen J-Flash or your IDE and search for your MEGAHUNT part under Target Device.",
+          ],
+        },
+      },
       steps: {
         zh: [
-          "安装对应系列的 DFP Pack（见「资料导航」各系列 Pack 目录）及 SEGGER J-Link 驱动。",
+          "安装 SEGGER J-Link 驱动后，运行 Megahunt J-Link Devices v1.1.1 支持包（使用 Keil MDK 时同时安装对应系列的 DFP Pack）。",
           "使用 SWD 4 线连接目标板：VTref (3.3V) · SWDIO · SWCLK · GND（建议同时连接 NRST）。",
-          "在 Keil MDK 中：Options → Debug 选择 J-Link / J-TRACE Cortex → Settings 中 Port 选 SW，确认识别出 SW Device。",
+          "在 Keil MDK 中：Options → Debug 选择 J-Link / J-TRACE Cortex → Settings 中 Port 选 SW，确认识别出 SW Device（或直接在 J-Flash 中选择对应兆讯型号）。",
           "在 Flash Download 中勾选 Reset and Run，确认已加载对应芯片的 .FLM 编程算法即可下载仿真。",
         ],
         en: [
-          "Install the target series DFP Pack (from the Documentation tab) and SEGGER J-Link drivers.",
+          "Install SEGGER J-Link drivers and run Megahunt J-Link Devices v1.1.1 (also install the series DFP Pack if using Keil MDK).",
           "Connect via 4-wire SWD: VTref (3.3V), SWDIO, SWCLK, GND (connecting NRST is recommended).",
-          "In Keil MDK: Options → Debug → select J-Link / J-TRACE Cortex → Settings → set Port to SW and verify SW Device.",
+          "In Keil MDK: Options → Debug → select J-Link / J-TRACE Cortex → Settings → set Port to SW and verify SW Device (or select the part directly in J-Flash).",
           "Under Flash Download, check Reset and Run and verify the matching .FLM Flash algorithm is loaded.",
         ],
       },
@@ -124,6 +146,12 @@ window.MEGAHUNT_TOOLS = {
         en: "Tip: If no SW Device is detected, check power supply and SWD wiring first; if SWD pins were remapped in firmware, pull BOOT0 high and perform a full chip erase.",
       },
       links: [
+        {
+          label: { zh: "⬇ 下载 J-Link 器件支持包 v1.1.1 (.zip)", en: "⬇ Download J-Link Devices v1.1.1 (.zip)" },
+          url: "./downloads/Megahunt-J-Link-Devices-1.1.1.zip",
+          primary: true,
+          download: true,
+        },
         { label: { zh: "SEGGER 驱动下载 ↗", en: "SEGGER Drivers ↗" }, url: "https://www.segger.com/downloads/jlink/" },
       ],
     },

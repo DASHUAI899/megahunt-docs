@@ -1301,6 +1301,74 @@
       line-height: 1.55;
     }
 
+    .guide-pkg-box {
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.05);
+      border: 1px solid rgba(37, 99, 235, 0.16);
+      overflow: hidden;
+    }
+
+    .guide-pkg-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: background 0.16s ease;
+    }
+
+    .guide-pkg-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-pkg-summary:hover {
+      background: rgba(37, 99, 235, 0.06);
+    }
+
+    .guide-pkg-caret {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      transition: transform 0.18s ease;
+    }
+
+    .guide-pkg-box[open] .guide-pkg-caret {
+      transform: rotate(180deg);
+    }
+
+    .guide-pkg-desc {
+      padding: 10px 13px 12px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      border-top: 1px solid rgba(37, 99, 235, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-pkg-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 2px;
+    }
+
+    .guide-pkg-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -2448,7 +2516,7 @@
 
   <script src="./chips.js?v=20261227-1"></script>
   <script src="./selection.js?v=20261225-4"></script>
-  <script src="./tools.js?v=20261225-4"></script>
+  <script src="./tools.js?v=20261228-1"></script>
   <script>
     const I18N = {
       zh: {
@@ -3150,13 +3218,34 @@
 
       const guidesHtml = (toolsData.debugGuides || [])
         .map((g) => {
+          const pkgHtml = g.packageNote
+            ? `
+              <details class="guide-pkg-box">
+                <summary class="guide-pkg-summary">
+                  <span>${escapeHtml(g.packageNote.title[lang] || g.packageNote.title.zh)}</span>
+                  <span class="guide-pkg-caret">▾</span>
+                </summary>
+                <div class="guide-pkg-desc">
+                  <div>
+                    <div class="guide-pkg-label">${lang === "zh" ? "核心功能" : "Purpose"}</div>
+                    <div>${escapeHtml(g.packageNote.purpose[lang] || g.packageNote.purpose.zh)}</div>
+                  </div>
+                  <div>
+                    <div class="guide-pkg-label">${lang === "zh" ? "使用方法" : "How to Use"}</div>
+                    <ol class="guide-pkg-list">
+                      ${(g.packageNote.usage[lang] || g.packageNote.usage.zh || []).map((u) => `<li>${escapeHtml(u)}</li>`).join("")}
+                    </ol>
+                  </div>
+                </div>
+              </details>`
+            : "";
           const stepsHtml = (g.steps[lang] || g.steps.zh || [])
             .map((s) => `<li>${escapeHtml(s)}</li>`)
             .join("");
           const linksHtml = (g.links || [])
             .map(
               (lk) => `
-              <a class="vendor-link-btn ${lk.primary ? "primary" : ""}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener"
+              <a class="vendor-link-btn ${lk.primary ? "primary" : ""}" href="${escapeHtml(lk.url)}" ${lk.download ? "download" : 'target="_blank" rel="noopener"'}
                  data-track-guide="${escapeHtml(g.id)}">
                 ${escapeHtml(lk.label[lang] || lk.label.zh)}
               </a>`
@@ -3168,6 +3257,7 @@
                 <div class="vendor-name">${escapeHtml(g.title[lang] || g.title.zh)}</div>
                 <span class="vendor-type">${escapeHtml(g.badge[lang] || g.badge.zh)}</span>
               </div>
+              ${pkgHtml}
               <ol class="guide-steps">${stepsHtml}</ol>
               <div class="guide-tip">${escapeHtml(g.tips[lang] || g.tips.zh)}</div>
               <div class="vendor-links">${linksHtml}</div>
